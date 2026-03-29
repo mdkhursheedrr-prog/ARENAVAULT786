@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ArenaVault - Premium Skill-Based Esports</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        /* 🔥 PREMIUM ESPORTS THEME 🔥 */
+        :root { 
+            --fire-grad: linear-gradient(135deg, #ff5e00, #d83000); 
+            --card-bg: rgba(18, 12, 18, 0.75); 
+            --text-light: #f8fafc; 
+        }
+        body { user-select: none; font-family: 'Segoe UI', system-ui, sans-serif; background-color: #07050A; color: var(--text-light); overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { display: none; }
+        
+        /* 🔥 ANIMATED BACKGROUND 🔥 */
+        .lava-bg { position: fixed; inset: 0; z-index: -5; background: linear-gradient(45deg, #0B0C10, #1F2833, #1A0500, #331100); background-size: 300% 300%; animation: lavaAnim 10s ease infinite; }
+        @keyframes lavaAnim { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .tech-grid { position: fixed; inset: 0; z-index: -4; background-image: radial-gradient(rgba(255, 100, 0, 0.1) 1.5px, transparent 1.5px); background-size: 25px 25px; opacity: 0.8; }
+        .fire-sparks { position: fixed; inset: 0; z-index: -3; background-image: radial-gradient(circle, rgba(255, 120, 0, 0.4) 1.5px, transparent 1.5px), radial-gradient(circle, rgba(255, 60, 0, 0.3) 2px, transparent 2px); background-size: 80px 80px, 120px 120px; background-position: 0 0, 40px 40px; animation: sparksUp 6s linear infinite; }
+        @keyframes sparksUp { 0% { background-position: 0 0, 40px 40px; } 100% { background-position: 0 -80px, 40px -80px; } }
+        .glow-pulse { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 150vw; height: 150vw; background: radial-gradient(circle, rgba(255, 80, 0, 0.05) 0%, transparent 60%); z-index: -2; animation: pulseAnim 4s infinite alternate; pointer-events: none; }
+        @keyframes pulseAnim { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.5; } 100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } }
+
+        .page { display: none !important; } .page.active { display: block !important; padding-bottom: 120px; animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .glass-card { background: var(--card-bg); backdrop-filter: blur(15px); border: 1px solid rgba(255, 120, 0, 0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.8); border-radius: 20px; color: white; }
+        
+        /* 🔥 SHINY BUTTON ANIMATION 🔥 */
+        .fire-btn, .btn-press { background: var(--fire-grad); border: 1px solid rgba(255, 170, 0, 0.5); color: white; border-radius: 12px; box-shadow: 0 5px 15px rgba(216, 67, 21, 0.4); transition: 0.2s; position: relative; overflow: hidden; cursor: pointer;}
+        .btn-press:active { transform: scale(0.95); box-shadow: 0 2px 10px rgba(216, 67, 21, 0.4); }
+        .btn-press::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transform: skewX(-25deg); animation: shine 3s infinite; }
+        @keyframes shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
+
+        .red-diamond { color: #ff4500; filter: drop-shadow(0 0 5px rgba(255, 69, 0, 0.6)); font-size: 0.9em; margin-left: 3px; }
+        .avatar-frame { position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(from 0deg, #d84315, #ffcc00, #ff8c00, #d84315); animation: spinFrame 3s linear infinite; z-index: 5; box-shadow: 0 0 10px rgba(255,80,0,0.4); }
+        @keyframes spinFrame { 100% { transform: rotate(360deg); } }
+
+        /* 🔥 VAULT DOOR 🔥 */
+        .vault-bg { background: transparent; position: relative; overflow: hidden; }
+        .mystic-door-container { width: 240px; height: 320px; margin: 0 auto; position: relative; perspective: 1000px; }
+        .magical-vault-door { width: 100%; height: 100%; position: absolute; transform-style: preserve-3d; transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 120px 120px 0 0; border: 5px solid #ffcc00; background: linear-gradient(180deg, #1a1a1a, #000); box-shadow: 0 0 30px rgba(255, 204, 0, 0.4), inset 0 0 20px rgba(255, 150, 0, 0.2); z-index: 10; display: flex; align-items: center; justify-content: center; transform-origin: left; }
+        .magical-vault-door::before { content: ''; position: absolute; inset: 10px; border: 2px dashed #ff9900; border-radius: 110px 110px 0 0; opacity: 0.5; }
+        .vault-lock { width: 70px; height: 70px; background: radial-gradient(circle, #ffaa00, #995500); border-radius: 50%; border: 4px solid #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px #ffaa00; animation: lockPulse 2s infinite alternate; z-index: 15; }
+        .vault-lock i { color: #fff; font-size: 28px; text-shadow: 0 0 10px #fff; }
+        @keyframes lockPulse { from { transform: scale(1); box-shadow: 0 0 10px #ffaa00; } to { transform: scale(1.1); box-shadow: 0 0 25px #ffcc00; } }
+        .vault-inside { position: absolute; inset: 0; border-radius: 120px 120px 0 0; background: radial-gradient(circle, #3e1700, #000); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 1s; border: 5px solid #d84315; box-shadow: inset 0 0 40px #d84315; }
+        .mystic-door-container.open .magical-vault-door { transform: rotateY(-105deg); opacity: 0; }
+        .mystic-door-container.open .vault-inside { opacity: 1; z-index: 5; animation: treasureGlow 2s infinite alternate; }
+        @keyframes treasureGlow { from { box-shadow: inset 0 0 30px #ffaa00; } to { box-shadow: inset 0 0 60px #d84315; } }
+
+        .ultra-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+        .dark-stat-card { background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(10px); border: 1px solid rgba(255, 100, 0, 0.15); border-radius: 16px; padding: 15px 5px; text-align: center; position: relative; overflow: hidden; transition: 0.3s; box-shadow: inset 0 0 10px rgba(255,80,0,0.05); }
+        .dark-stat-card:hover { transform: translateY(-3px); border-color: rgba(255, 100, 0, 0.4); box-shadow: 0 8px 20px rgba(255, 80, 0, 0.2); }
+        .dark-stat-card i { position: absolute; right: -5px; bottom: -5px; font-size: 3rem; opacity: 0.05; transform: rotate(-15deg); }
+        .stat-val { font-size: 1.25rem; font-weight: 900; letter-spacing: 1px; }
+
+        #globalLoader { position: fixed; inset: 0; z-index: 9999; background: #07050A; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .spinner { width: 50px; height: 50px; border: 4px solid #3e1700; border-top-color: #d84315; border-radius: 50%; animation: spin 1s ease-in-out infinite; }
+        #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(20, 10, 15, 0.95); color: white; padding: 14px 28px; border-radius: 50px; font-weight: bold; font-size: 14px; z-index: 10000; opacity: 0; transition: 0.3s; box-shadow: 0 5px 20px rgba(255, 100, 0, 0.4); pointer-events: none; white-space: nowrap; border: 1px solid #d84315; }
+        
+        #bottomNav { background: rgba(12, 8, 12, 0.98); backdrop-filter: blur(20px); border-top: 1px solid rgba(255, 120, 0, 0.2); border-radius: 25px 25px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.9); }
+        .nav-item { color: #6b7280; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; min-width: 48px; padding: 10px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent;}
+        .nav-active { color: #ffaa00 !important; font-weight: 900; transform: translateY(-5px); text-shadow: 0 0 15px rgba(255, 170, 0, 0.6); }
+        .nav-active i { filter: drop-shadow(0 0 8px rgba(255, 170, 0, 0.8)); }
+
+        /* 🔥 SLIDER FIXED CSS 🔥 */
+        .slider-container { width: 100%; overflow: hidden; border-radius: 16px; position: relative; border: 1px solid rgba(255,100,0,0.2); box-shadow: 0 5px 15px rgba(0,0,0,0.6);}
+        .slider-wrapper { display: flex; transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1); width: 100%; }
+        .slide { min-width: 100%; height: 180px; background: #0a0000; flex-shrink: 0; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; opacity: 0.95;}
+
+        /* 🔥 VIP BADGES GLOW CSS 🔥 */
+        .vip-badge-btn { display: inline-flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%; cursor: pointer; transition: 0.2s; width: 45px; height: 45px; margin: 0 auto;}
+        .glow-diamond { animation: gDiamond 1.5s infinite alternate ease-in-out; filter: drop-shadow(0 0 5px rgba(168,85,247,0.8)); }
+        @keyframes gDiamond { 0% { filter: drop-shadow(0 0 5px rgba(168,85,247,0.6)); transform: scale(1); } 100% { filter: drop-shadow(0 0 15px rgba(168,85,247,1)); transform: scale(1.05); } }
+        
+        .glow-heroic { animation: gHeroic 1.5s infinite alternate ease-in-out; filter: drop-shadow(0 0 8px rgba(239,68,68,0.8)); }
+        @keyframes gHeroic { 0% { filter: drop-shadow(0 0 5px rgba(255,51,0,0.6)); transform: scale(1); } 100% { filter: drop-shadow(0 0 15px rgba(255,51,0,1)); transform: scale(1.05); } }
+        
+        .glow-master { animation: gMaster 1.5s infinite alternate ease-in-out; filter: drop-shadow(0 0 10px rgba(249,115,22,0.8)); }
+        @keyframes gMaster { 0% { filter: drop-shadow(0 0 5px rgba(255,140,0,0.6)); transform: scale(1); } 100% { filter: drop-shadow(0 0 15px rgba(255,140,0,1)); transform: scale(1.05); } }
+        
+        .glow-grandmaster { animation: gGM 1.2s infinite alternate ease-in-out; filter: drop-shadow(0 0 12px rgba(250,204,21,0.9)); }
+        @keyframes gGM { 0% { filter: drop-shadow(0 0 5px rgba(250,204,21,0.6)); transform: scale(1); } 100% { filter: drop-shadow(0 0 15px rgba(250,204,21,1)) drop-shadow(0 0 10px rgba(147,51,234,0.6)); transform: scale(1.08); } }
+        
+        .glow-vbadge { animation: gVBadge 1.2s infinite alternate ease-in-out; filter: drop-shadow(0 0 15px rgba(250,204,21,1)); }
+        @keyframes gVBadge { 0% { filter: drop-shadow(0 0 5px rgba(250,204,21,0.6)); transform: scale(1); } 100% { filter: drop-shadow(0 0 20px rgba(250,204,21,1)) drop-shadow(0 0 10px rgba(255,51,0,0.9)); transform: scale(1.1); } }
+
+        .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .mine-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,100,0,0.2); aspect-ratio: 1; border-radius: 12px; font-size: 26px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; color: white; }
+        .mine-btn:active { transform: scale(0.92); border-color: #d84315; box-shadow: 0 0 10px rgba(216, 67, 21, 0.4); }
+        .mine-btn.opened-safe { background: linear-gradient(135deg, #059669, #064e3b); border: none; box-shadow: 0 0 15px rgba(5, 150, 105, 0.4); color: white; transform: scale(0.95); }
+        .mine-btn.opened-mine { background: linear-gradient(135deg, #d84315, #7f1d1d); border: none; box-shadow: 0 0 20px rgba(216, 67, 21, 0.6); color: white; animation: pulseAnim 1s infinite alternate;}
+
+        .wallet-tab-btn { flex: 1; padding: 12px 0; font-weight: 900; text-transform: uppercase; font-size: 12px; border-radius: 12px; transition: 0.3s; cursor: pointer; text-align: center;}
+        .wallet-tab-active { background: var(--fire-grad); color: white; box-shadow: 0 0 15px rgba(255,100,0,0.3); border: 1px solid rgba(255, 170, 0, 0.5); }
+        .wallet-tab-inactive { background: rgba(0,0,0,0.5); color: #888; border: 1px solid rgba(255,100,0,0.15); }
+        
+        #loginVideoBg { position: fixed; inset: 0; z-index: -1; display: none; }
+        #loginVideoBg video { width: 100vw; height: 100vh; object-fit: cover; opacity: 0.8; }
+        .video-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.95)); backdrop-filter: blur(3px); }
+
+        .pack-card { background: linear-gradient(135deg, #ff7e00, #d83000); border: 1px solid rgba(255, 170, 0, 0.6); box-shadow: 0 10px 20px rgba(216, 48, 0, 0.3); }
+        .pack-watermark { color: rgba(0, 0, 0, 0.15); filter: drop-shadow(0 2px 5px rgba(255,255,255,0.1)); }
+
+        .lang-toggle-btn { position: fixed; top: 15px; right: 15px; z-index: 1000; background: rgba(0,0,0,0.6); border: 1px solid #ffaa00; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 5px; backdrop-filter: blur(5px); box-shadow: 0 0 10px rgba(255, 170, 0, 0.3); transition: 0.2s;}
+        .lang-toggle-btn:active { transform: scale(0.9); }
+    </style>
+</head>
+<body>
+    <div class="lava-bg"></div>
+    <div class="tech-grid"></div>
+    <div class="fire-sparks"></div>
+    <div class="glow-pulse"></div>
+
+    <!-- 🔥 LANGUAGE BUTTON 🔥 -->
+    <div class="lang-toggle-btn text-[#ffaa00]" onclick="playSound('click'); toggleLanguage()">
+        <i class="fa-solid fa-language text-lg"></i> <span id="langBtnText">हिंदी/EN</span>
+    </div>
+
+    <div id="globalLoader"><div class="spinner mb-4"></div><h2 class="text-white font-black tracking-widest text-xl">ARENA<span class="text-[#d84315] drop-shadow-[0_0_8px_#d84315]">VAULT</span></h2></div>
+    <div id="toast"></div>
+
+    <!-- Login Video Background -->
+    <div id="loginVideoBg">
+        <video id="bgVideoPlayer" autoplay loop muted playsinline></video>
+        <div class="video-overlay"></div>
+    </div>
+
+    <!-- 1. AUTH PAGE -->
+    <div id="loginPage" class="page min-h-screen flex flex-col items-center p-4 pb-12 relative z-10 justify-center">
+        <div class="w-full max-w-md pt-6 pb-4 text-center">
+            <i class="fa-solid fa-gamepad text-5xl text-[#d84315] mb-3 drop-shadow-[0_0_15px_rgba(216,67,21,0.6)]"></i>
+            <h1 class="text-3xl font-black text-white tracking-widest uppercase text-shadow">Arena<span class="text-[#ffaa00]">Vault</span></h1>
+            <p class="text-[11px] font-black text-[#ffaa00] uppercase tracking-[0.2em] mt-2 mb-4 bg-black/50 border border-[#ffaa00]/30 inline-block px-4 py-1.5 rounded-full shadow-[0_0_10px_rgba(255,170,0,0.2)] lang-text" data-hi="प्रीमियम ई-स्पोर्ट्स" data-en="Premium Esports">प्रीमियम ई-स्पोर्ट्स</p>
+        </div>
+
+        <div class="glass-card w-full max-w-md p-8 text-center mb-8 relative z-10">
+            <h2 class="text-lg font-black text-white uppercase tracking-widest mb-6 border-b border-orange-500/20 pb-3 lang-text" id="authTitleText" data-hi="लॉगिन करें" data-en="LOGIN">लॉगिन करें</h2>
+            <div id="loginForm">
+                <input type="email" id="loginEmail" placeholder="Email Address" class="w-full mb-4 p-4 rounded-xl bg-black/40 border border-orange-500/20 text-white placeholder-gray-500 outline-none focus:border-[#ffaa00] focus:shadow-[0_0_10px_rgba(255,170,0,0.3)] font-bold">
+                <input type="password" id="loginPassword" placeholder="Password" class="w-full mb-6 p-4 rounded-xl bg-black/40 border border-orange-500/20 text-white placeholder-gray-500 outline-none focus:border-[#ffaa00] focus:shadow-[0_0_10px_rgba(255,170,0,0.3)] font-bold">
+                <button onclick="playSound('click'); loginUser()" class="w-full py-4 text-white font-black text-lg fire-btn btn-press tracking-widest uppercase lang-text" data-hi="लॉगिन" data-en="LOGIN">लॉगिन</button>
+                <p class="mt-6 text-xs font-bold text-gray-400 cursor-pointer uppercase tracking-widest lang-text" onclick="toggleAuthMode()" data-hi="नए खिलाड़ी? <span class='text-[#ffaa00]'>अकाउंट बनाएं</span>" data-en="New Player? <span class='text-[#ffaa00]'>REGISTER</span>">नए खिलाड़ी? <span class="text-[#ffaa00]">अकाउंट बनाएं</span></p>
+            </div>
+            <div id="signupForm" style="display: none;">
+                <input type="text" id="signupUser" placeholder="Username" class="w-full mb-4 p-4 rounded-xl bg-black/40 border border-orange-500/20 text-white placeholder-gray-500 outline-none focus:border-[#ffaa00] font-bold">
+                <input type="email" id="signupEmail" placeholder="Email Address" class="w-full mb-4 p-4 rounded-xl bg-black/40 border border-orange-500/20 text-white placeholder-gray-500 outline-none focus:border-[#ffaa00] font-bold">
+                <input type="password" id="signupPassword" placeholder="Password" class="w-full mb-4 p-4 rounded-xl bg-black/40 border border-orange-500/20 text-white placeholder-gray-500 outline-none focus:border-[#ffaa00] font-bold">
+                <div class="flex items-start gap-2 mb-6 text-left">
+                    <input type="checkbox" id="signupTerms" class="mt-1 w-4 h-4 accent-orange-500">
+                    <label class="text-[10px] text-gray-400 font-bold uppercase tracking-widest lang-text" data-hi="नियम और शर्तें स्वीकार करें" data-en="ACCEPT TERMS AND CONDITIONS">नियम और शर्तें स्वीकार करें</label>
+                </div>
+                <button onclick="playSound('click'); signupUser()" class="w-full py-4 text-white font-black text-lg fire-btn btn-press tracking-widest uppercase lang-text" data-hi="सा साइन अप" data-en="SIGN UP">साइन अप</button>
+                <p class="mt-6 text-xs font-bold text-gray-400 cursor-pointer uppercase tracking-widest lang-text" onclick="toggleAuthMode()" data-hi="पहले से अकाउंट है? <span class='text-[#ffaa00]'>लॉगिन करें</span>" data-en="Already have account? <span class='text-[#ffaa00]'>LOGIN</span>">पहले से अकाउंट है? <span class="text-[#ffaa00]">लॉगिन करें</span></p>
+            </div>
+        </div>
+    </div>
+<!-- 2. HOME PAGE -->
+    <div id="homePage" class="page p-4 pt-6">
+        <!-- 🔥 SLIDER RESTORED & FIXED SIZE 🔥 -->
+        <div class="slider-container mb-4 mt-6">
+            <div class="slider-wrapper" id="homeSlider">
+                <div class="slide"><img id="bannerImg1" src="https://via.placeholder.com/600x250/1a0b0b/ffffff?text=WELCOME+TO+ARENAVAULT" alt="Banner 1"></div>
+                <div class="slide"><img id="bannerImg2" src="https://via.placeholder.com/000000/ffaa00?text=PLAY+ESPORTS+MATCHES" alt="Banner 2"></div>
+                <div class="slide"><img id="bannerImg3" src="https://via.placeholder.com/064e3b/ffffff?text=REDEEM+FF+DIAMONDS" alt="Banner 3"></div>
+            </div>
+            <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex gap-2" id="sliderDots">
+                <div class="w-2 h-2 rounded-full bg-white shadow-[0_0_5px_white] transition-opacity duration-300"></div>
+                <div class="w-2 h-2 rounded-full bg-white opacity-40 transition-opacity duration-300"></div>
+                <div class="w-2 h-2 rounded-full bg-white opacity-40 transition-opacity duration-300"></div>
+            </div>
+        </div>
+
+        <!-- 🔥 NEW: ADMIN AD BANNER BOX (BRAND ADS) 🔥 -->
+        <div id="adminAdContainer" class="w-full min-h-[60px] mb-6 flex items-center justify-center bg-black/40 border border-dashed border-gray-600 rounded-xl overflow-hidden relative">
+            <span class="text-[9px] text-gray-500 font-bold absolute tracking-widest uppercase">Advertisement</span>
+            <div id="dynamicAdPlacement" class="w-full h-full relative z-10 flex items-center justify-center"></div>
+        </div>
+
+        <div class="glass-card p-5 mb-8 flex justify-between items-center relative overflow-hidden">
+            <div>
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 lang-text" data-hi="स्वागत है," data-en="WELCOME,">स्वागत है,</p>
+                <div class="flex items-center gap-2">
+                    <p class="text-2xl font-black text-white tracking-wide mb-1"><span class="u-name">Player</span><span class="u-verified"></span></p>
+                    <div id="homeVipBadge"></div>
+                </div>
+            </div>
+            <div class="bg-black/50 px-4 py-2.5 rounded-xl border border-orange-500/30 btn-press cursor-pointer shadow-[0_0_15px_rgba(255,100,0,0.15)] relative z-10" onclick="playSound('click'); navigateTo('walletPage')">
+                <p class="text-[9px] text-[#ffaa00] uppercase tracking-widest font-black mb-1 flex items-center justify-center gap-1 drop-shadow-md lang-text" data-hi="रेड डायमंड्स" data-en="RED DIAMONDS">रेड डायमंड्स</p>
+                <h3 class="text-xl font-black text-white flex justify-center items-center"><span class="u-bal">0</span> <i class="fa-solid fa-gem red-diamond text-sm"></i></h3>
+            </div>
+        </div>
+        
+        <h3 class="text-xs font-black text-gray-400 mb-4 flex items-center gap-2 uppercase tracking-widest lang-text" data-hi="<i class='fa-solid fa-gamepad text-[#ffaa00]'></i> टॉप गेम्स" data-en="<i class='fa-solid fa-gamepad text-[#ffaa00]'></i> TOP GAMES"><i class="fa-solid fa-gamepad text-[#ffaa00]"></i> टॉप गेम्स</h3>
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="glass-card h-40 flex flex-col items-center justify-center btn-press overflow-hidden relative group border border-orange-500/20 bg-gradient-to-br from-orange-900/30 to-black/60 shadow-[inset_0_0_20px_rgba(255,100,0,0.05)]" onclick="playSound('click'); navigateTo('casinoGamePage')">
+                <div class="relative w-16 h-16 mb-2 flex items-center justify-center">
+                    <div class="absolute inset-0 bg-gradient-to-br from-orange-500/80 to-red-800/80 rounded-full shadow-[0_0_15px_rgba(255,100,0,0.5)] blur-[2px]"></div>
+                    <i class="fa-solid fa-star text-3xl text-white z-10 relative left-[-2px] top-[-2px]"></i>
+                    <i class="fa-solid fa-bomb text-3xl text-black absolute right-[-2px] bottom-[-2px] z-20"></i>
+                </div>
+                <span class="text-[#ffaa00] font-black tracking-widest text-sm uppercase z-10 drop-shadow-[0_0_5px_rgba(255,170,0,0.6)] lang-text" data-hi="माइंस" data-en="MINES">माइंस</span>
+            </div>
+            <div class="glass-card h-40 flex flex-col items-center justify-center overflow-hidden relative border border-blue-500/20 bg-gradient-to-br from-blue-900/20 to-black/60 opacity-90" onclick="playSound('click'); showToast(currentLang==='en'?'Ludo Coming Soon!':'लूडो जल्द आ रहा है!', 'success');">
+                <div class="w-16 h-16 flex items-center justify-center bg-black/40 rounded-2xl mb-2 shadow-inner border border-blue-500/30 text-blue-400"><i class="fa-solid fa-dice text-3xl drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]"></i></div>
+                <span class="text-blue-400 font-black tracking-widest text-[11px] uppercase text-center drop-shadow-md lang-text" data-hi="लूडो" data-en="LUDO">लूडो</span>
+            </div>
+        </div>
+
+        <h3 class="text-xs font-black text-gray-400 mb-4 flex items-center gap-2 uppercase tracking-widest lang-text" data-hi="<i class='fa-solid fa-trophy text-yellow-500'></i> हॉट टूर्नामेंट्स" data-en="<i class='fa-solid fa-trophy text-yellow-500'></i> HOT TOURNAMENTS"><i class="fa-solid fa-trophy text-yellow-500"></i> हॉट टूर्नामेंट्स</h3>
+        <div id="homeTournaments" class="flex flex-col gap-4"></div>
+    </div>
+<!-- 3. TOURNAMENTS PAGE -->
+    <div id="tournamentPage" class="page p-4 pt-6">
+        <h2 class="text-2xl mt-6 font-black text-white mb-6 uppercase tracking-widest flex items-center gap-3 drop-shadow-lg lang-text" data-hi="<i class='fa-solid fa-trophy text-yellow-500'></i> मैच एरीना" data-en="<i class='fa-solid fa-trophy text-yellow-500'></i> MATCHES"><i class="fa-solid fa-trophy text-yellow-500"></i> मैच एरीना</h2>
+        <div class="flex gap-2 mb-4">
+            <button onclick="setTournamentCategory('Full Map')" id="btnCatFull" class="flex-1 py-3 fire-btn text-white font-black text-xs uppercase btn-press shadow-[0_0_10px_rgba(216,67,21,0.4)]">Full Map</button>
+            <button onclick="setTournamentCategory('CS / 1v1')" id="btnCatCS" class="flex-1 py-3 bg-black/50 border border-orange-500/20 text-gray-400 font-black text-xs uppercase rounded-xl btn-press">CS / 1v1</button>
+        </div>
+        <div class="flex gap-2 mb-6 glass-card p-1.5 border border-orange-500/20">
+            <button onclick="playSound('click'); loadTournaments('Upcoming')" id="btnTabUpcoming" class="flex-1 py-3.5 fire-btn text-white font-black text-xs uppercase btn-press tracking-wider lang-text shadow-sm" data-hi="आने वाले" data-en="UPCOMING">आने वाले</button>
+            <button onclick="playSound('click'); loadTournaments('Live')" id="btnTabLive" class="flex-1 py-3.5 rounded-xl text-gray-400 font-bold text-xs uppercase btn-press lang-text" data-hi="लाइव" data-en="LIVE">लाइव</button>
+            <button onclick="playSound('click'); loadTournaments('Completed')" id="btnTabCompleted" class="flex-1 py-3.5 rounded-xl text-gray-400 font-bold text-xs uppercase btn-press lang-text" data-hi="पूरे हुए" data-en="COMPLETED">पूरे हुए</button>
+        </div>
+        <div id="tournamentList" class="flex flex-col gap-6"></div>
+    </div>
+
+    <!-- 4. CASINO (MINES) GAME PAGE -->
+    <div id="casinoGamePage" class="page p-4 pt-6">
+        <div class="flex items-center justify-between mt-6 mb-8">
+            <i class="fa-solid fa-arrow-left text-white text-xl btn-press cursor-pointer bg-black/40 w-10 h-10 flex items-center justify-center rounded-full border border-orange-500/30" onclick="playSound('click'); stopBGM(); goBack();"></i>
+            <h2 class="text-xl font-black text-[#ffaa00] uppercase tracking-widest drop-shadow-[0_0_8px_rgba(255,170,0,0.6)] lang-text" data-hi="माइंस खजाना" data-en="MINES GAME">माइंस खजाना</h2>
+            <div class="w-10"></div>
+        </div>
+        <div class="glass-card p-6 mb-8 border border-orange-500/30 bg-black/40">
+            <div class="flex gap-3 mb-5">
+                <div class="relative w-3/5">
+                    <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-orange-500 font-black"><i class="fa-solid fa-gem"></i></span>
+                    <input type="number" id="mineBet" placeholder="BET AMOUNT" class="w-full p-4 pl-9 bg-black/60 text-white rounded-xl outline-none font-black tracking-wider border border-orange-500/20 focus:border-[#ffaa00] placeholder-gray-500 transition-colors">
+                </div>
+                <select id="mineCount" class="w-2/5 p-4 bg-black/60 text-white rounded-xl outline-none font-black tracking-wider border border-orange-500/20 focus:border-[#ffaa00] transition-colors">
+                    <option value="3" class="lang-text" data-hi="3 बम" data-en="3 MINES">3 बम</option>
+                    <option value="5" class="lang-text" data-hi="5 बम" data-en="5 MINES">5 बम</option>
+                    <option value="10" class="lang-text" data-hi="10 बम" data-en="10 MINES">10 बम</option>
+                </select>
+            </div>
+            <button id="startMineBtn" onclick="playSound('click'); startMinesGame();" class="w-full py-4 fire-btn text-white font-black text-lg btn-press uppercase tracking-widest lang-text shadow-[0_0_15px_rgba(216,67,21,0.5)]" data-hi="अभी खेलें" data-en="PLAY NOW">अभी खेलें</button>
+            
+            <div class="flex justify-between items-center px-5 py-4 mt-5 font-bold bg-black/50 rounded-xl border border-orange-500/20 shadow-inner">
+                <div>
+                    <p class="text-gray-400 text-[9px] uppercase tracking-widest mb-1 lang-text" data-hi="मल्टीप्लायर" data-en="MULTIPLIER">मल्टीप्लायर</p>
+                    <p id="mineMultiplier" class="text-[#ffaa00] text-2xl font-black drop-shadow-[0_0_5px_rgba(255,170,0,0.5)]">1.00x</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-400 text-[9px] uppercase tracking-widest mb-1 lang-text" data-hi="प्रॉफिट" data-en="PROFIT">प्रॉफिट</p>
+                    <p class="text-emerald-400 text-2xl font-black drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]"><span id="mineProfit">0</span> <i class="fa-solid fa-gem red-diamond text-sm"></i></p>
+                </div>
+            </div>
+            <button id="cashoutBtn" onclick="playSound('click'); cashoutMines();" class="w-full py-4 bg-gradient-to-r from-emerald-600 to-emerald-800 text-white font-black text-lg rounded-xl btn-press mt-5 hidden uppercase tracking-widest shadow-[0_0_15px_rgba(16,185,129,0.3)] border border-emerald-500 lang-text" data-hi="कैशआउट करें" data-en="CASHOUT">कैशआउट करें</button>
+        </div>
+        <div id="minesGrid" class="mines-grid glass-card shadow-inner border border-orange-500/10 bg-black/20"></div>
+    </div>
+
+    <!-- 5. STORE PAGE -->
+    <div id="storePage" class="page p-4 pt-6">
+        <h2 class="text-2xl font-black text-white mt-6 mb-6 uppercase tracking-widest flex items-center gap-3 drop-shadow-lg lang-text" data-hi="<i class='fa-solid fa-store text-[#d84315]'></i> आईडी स्टोर" data-en="<i class='fa-solid fa-store text-[#d84315]'></i> ACCOUNT STORE"><i class="fa-solid fa-store text-[#d84315]"></i> आईडी स्टोर</h2>
+        <div id="storeList" class="grid grid-cols-1 gap-6"></div>
+    </div>
+
+    <!-- 6. THE GOLDEN VAULT (FIXED ID FOR ANIMATION) -->
+    <div id="vaultPage" class="page min-h-screen vault-bg p-4 pt-10 relative z-10 flex flex-col items-center">
+        <div class="w-full max-w-sm text-center relative z-20 mt-6">
+            <h2 class="text-3xl font-black text-yellow-400 mb-2 uppercase tracking-[0.2em] drop-shadow-[0_0_15px_rgba(250,204,21,0.6)] lang-text" data-hi="जादुई खजाना" data-en="MAGIC VAULT">जादुई खजाना</h2>
+            <p class="text-[10px] font-bold text-yellow-100/60 uppercase tracking-widest mb-10 lang-text" data-hi="खजाना खोलने के लिए एडमिन का सीक्रेट कोड डालें।" data-en="Enter admin secret code to open vault.">खजाना खोलने के लिए एडमिन का सीक्रेट कोड डालें।</p>
+            
+            <div class="mystic-door-container mb-12" id="theVaultDoor">
+                <div class="magical-vault-door">
+                    <div class="vault-lock"><i class="fa-solid fa-key"></i></div>
+                </div>
+                <!-- Inside Vault -->
+                <div class="vault-inside">
+                    <i class="fa-solid fa-user-ninja text-6xl text-purple-400 mb-4 drop-shadow-[0_0_15px_rgba(168,85,247,0.8)] animate-bounce"></i>
+                    <h3 class="text-3xl font-black text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]"><span id="vaultRewardAmt">0</span></h3>
+                    <p class="text-white font-bold text-sm tracking-widest mt-1 lang-text" data-hi="डायमंड्स मिले!" data-en="Diamonds Won!">डायमंड्स मिले!</p>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-[24px] border border-yellow-500/30 shadow-[0_10px_30px_rgba(0,0,0,0.8)]">
+                <input type="text" id="vaultSecretCode" placeholder="SECRET CODE" class="w-full bg-black/50 border border-yellow-500/30 text-yellow-400 font-mono text-center font-black text-xl rounded-xl py-4 outline-none focus:border-yellow-400 mb-4 uppercase tracking-widest">
+                <button onclick="playSound('click'); unlockVault()" class="w-full py-4 bg-gradient-to-r from-yellow-600 to-orange-700 text-white font-black rounded-xl btn-press uppercase tracking-widest border border-yellow-500 text-lg lang-text" data-hi="दरवाज़ा खोलें" data-en="UNLOCK DOOR">दरवाज़ा खोलें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. LEADERBOARD -->
+    <div id="leaderboardPage" class="page p-4 pt-6">
+        <h2 class="text-2xl mt-6 font-black text-white mb-2 uppercase tracking-widest flex items-center gap-3 lang-text" data-hi="<i class='fa-solid fa-ranking-star text-yellow-500'></i> टॉप प्लेयर्स" data-en="<i class='fa-solid fa-ranking-star text-yellow-500'></i> TOP PLAYERS"><i class="fa-solid fa-ranking-star text-yellow-500"></i> टॉप प्लेयर्स</h2>
+        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-6 lang-text" data-hi="टॉप 50 सबसे अमीर प्लेयर्स" data-en="Top 50 Richest Players">टॉप 50 सबसे अमीर प्लेयर्स</p>
+        <div class="glass-card p-4"><div id="leaderboardList" class="flex flex-col gap-2 w-full"></div></div>
+    </div>
+
+    <!-- 8. WALLET & COIN PACKS -->
+    <div id="walletPage" class="page p-4 pt-6">
+        <div class="glass-card p-8 text-center mt-6 mb-6 relative overflow-hidden bg-black/40 border border-orange-500/30">
+            <i class="fa-solid fa-gem absolute right-[-20px] top-1/2 transform -translate-y-1/2 text-[140px] text-orange-500/15 z-0 rotate-12 drop-shadow-md"></i>
+            <p class="text-[10px] font-black uppercase tracking-[0.3em] text-gray-300 mb-3 relative z-10 lang-text" data-hi="कुल रेड डायमंड्स (BALANCE)" data-en="TOTAL DIAMONDS (BALANCE)">कुल रेड डायमंड्स (BALANCE)</p>
+            <h2 class="text-6xl font-black text-white relative z-10 flex justify-center items-center gap-3 drop-shadow-[0_0_10px_rgba(255,255,255,0.4)]">
+                <span class="u-bal">0</span> <i class="fa-solid fa-gem text-4xl text-[#d84315] drop-shadow-[0_0_15px_rgba(216,67,21,0.8)]"></i>
+            </h2>
+        </div>
+
+        <div class="flex gap-2 mb-6 bg-black/50 p-1.5 rounded-xl border border-orange-500/20">
+            <div id="tabAddBtn" class="wallet-tab-btn wallet-tab-active lang-text" onclick="playSound('click'); switchWalletTab('add')" data-hi="डायमंड्स खरीदें (BUY)" data-en="BUY DIAMONDS">डायमंड्स खरीदें (BUY)</div>
+            <div id="tabRedeemBtn" class="wallet-tab-btn wallet-tab-inactive lang-text" onclick="playSound('click'); switchWalletTab('redeem')" data-hi="एक्सचेंज स्टोर (EXCHANGE)" data-en="EXCHANGE STORE">एक्सचेंज स्टोर (EXCHANGE)</div>
+        </div>
+
+        <div id="walletAddSection">
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <!-- PACK 100 -->
+                <div onclick="openPaymentPopup(100)" class="pack-card relative overflow-hidden p-5 rounded-2xl flex flex-col items-center btn-press cursor-pointer">
+                    <i class="fa-solid fa-gem absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[90px] pack-watermark z-0"></i>
+                    <div class="relative z-10 flex flex-col items-center w-full">
+                        <i class="fa-solid fa-gem text-4xl text-white mb-2 drop-shadow-lg"></i>
+                        <h4 class="font-black text-white text-3xl drop-shadow-md tracking-widest mb-3">100</h4>
+                        <div class="w-full bg-black/50 backdrop-blur-sm text-center py-2 rounded-xl border border-white/20 shadow-inner">
+                            <p class="text-[10px] font-black text-white uppercase tracking-widest">Pay ₹100</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- PACK 500 -->
+                <div onclick="openPaymentPopup(500)" class="pack-card relative overflow-hidden p-5 rounded-2xl flex flex-col items-center btn-press cursor-pointer">
+                    <i class="fa-solid fa-gem absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[90px] pack-watermark z-0"></i>
+                    <div class="relative z-10 flex flex-col items-center w-full">
+                        <i class="fa-solid fa-gem text-4xl text-white mb-2 drop-shadow-lg"></i>
+                        <h4 class="font-black text-white text-3xl drop-shadow-md tracking-widest mb-3">500</h4>
+                        <div class="w-full bg-black/50 backdrop-blur-sm text-center py-2 rounded-xl border border-white/20 shadow-inner">
+                            <p class="text-[10px] font-black text-white uppercase tracking-widest">Pay ₹500</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- PACK 1000 -->
+                <div onclick="openPaymentPopup(1000)" class="pack-card relative overflow-hidden p-5 rounded-2xl flex flex-col items-center btn-press cursor-pointer ring-2 ring-yellow-400 ring-offset-2 ring-offset-[#07050A]">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-black text-[9px] font-black px-3 py-1 rounded-bl-xl shadow-md z-20">POPULAR</div>
+                    <i class="fa-solid fa-gem absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[90px] pack-watermark z-0"></i>
+                    <div class="relative z-10 flex flex-col items-center w-full">
+                        <i class="fa-solid fa-gem text-4xl text-white mb-2 drop-shadow-lg"></i>
+                        <h4 class="font-black text-white text-3xl drop-shadow-md tracking-widest mb-3">1000</h4>
+                        <div class="w-full bg-black/50 backdrop-blur-sm text-center py-2 rounded-xl border border-white/20 shadow-inner">
+                            <p class="text-[10px] font-black text-white uppercase tracking-widest">Pay ₹1000</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- PACK 5000 -->
+                <div onclick="openPaymentPopup(5000)" class="pack-card relative overflow-hidden p-5 rounded-2xl flex flex-col items-center btn-press cursor-pointer ring-2 ring-blue-500 ring-offset-2 ring-offset-[#07050A]">
+                    <div class="absolute top-0 right-0 bg-blue-600 text-white text-[9px] font-black px-3 py-1 rounded-bl-xl shadow-md z-20">PRO PACK</div>
+                    <i class="fa-solid fa-gem absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[90px] pack-watermark z-0"></i>
+                    <div class="relative z-10 flex flex-col items-center w-full">
+                        <i class="fa-solid fa-gem text-4xl text-white mb-2 drop-shadow-lg"></i>
+                        <h4 class="font-black text-white text-3xl drop-shadow-md tracking-widest mb-3">5000</h4>
+                        <div class="w-full bg-black/50 backdrop-blur-sm text-center py-2 rounded-xl border border-white/20 shadow-inner">
+                            <p class="text-[10px] font-black text-white uppercase tracking-widest">Pay ₹5000</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h3 class="text-[10px] font-black text-gray-400 mb-4 uppercase tracking-[0.2em] lang-text" data-hi="<i class='fa-solid fa-list-ul'></i> लेन-देन का इतिहास" data-en="<i class='fa-solid fa-list-ul'></i> TRANSACTION LOGS"><i class="fa-solid fa-list-ul"></i> लेन-देन का इतिहास</h3>
+            <div id="txnHistory" class="flex flex-col gap-3 max-h-60 overflow-y-auto pr-1 pb-5"></div>
+        </div>
+
+        <div id="walletRedeemSection" class="hidden">
+            <div id="redeemStoreList" class="grid grid-cols-2 gap-3 mb-8"></div>
+            <h3 class="text-[10px] font-black text-gray-400 mb-4 uppercase tracking-[0.2em] lang-text" data-hi="<i class='fa-solid fa-clock-rotate-left'></i> रिडीम का इतिहास" data-en="<i class='fa-solid fa-clock-rotate-left'></i> REDEEM HISTORY"><i class="fa-solid fa-clock-rotate-left"></i> रिडीम का इतिहास</h3>
+            <div id="redeemHistory" class="flex flex-col gap-3 max-h-60 overflow-y-auto pr-1 pb-5"></div>
+        </div>
+    </div>
+
+    <!-- 9. REWARDS HUB -->
+    <div id="adsRewardPage" class="page p-4 pt-6">
+        <h2 class="text-2xl mt-6 font-black text-white mb-6 uppercase tracking-widest flex items-center gap-3 drop-shadow-lg lang-text" data-hi="<i class='fa-solid fa-gift text-[#ffaa00]'></i> रिवॉर्ड्स हब" data-en="<i class='fa-solid fa-gift text-[#ffaa00]'></i> REWARDS HUB"><i class="fa-solid fa-gift text-[#ffaa00]"></i> रिवॉर्ड्स हब</h2>
+        
+        <div class="glass-card p-6 text-center mb-6 bg-black/40 border border-orange-500/20 shadow-lg">
+            <div class="w-16 h-16 mx-auto bg-red-900/40 rounded-full flex items-center justify-center mb-4 border border-red-500/40 shadow-inner">
+                <i class="fa-brands fa-youtube text-3xl text-red-500 drop-shadow-md"></i>
+            </div>
+            <h3 class="text-xl font-black text-white mb-1 tracking-wide lang-text" data-hi="वीडियो रिवॉर्ड्स" data-en="Video Rewards">वीडियो रिवॉर्ड्स</h3>
+            <p class="text-[10px] text-gray-400 font-bold mb-5 uppercase tracking-widest lang-text" data-hi="15 ऐड देखें = <span class='text-[#ffaa00]'>5 डायमंड्स</span>" data-en="WATCH 15 ADS = <span class='text-[#ffaa00]'>5 DIAMONDS</span>">15 ऐड देखें = <span class="text-[#ffaa00]">5 डायमंड्स</span></p>
+            
+            <div class="bg-black/60 rounded-xl p-4 mb-5 border border-gray-700 shadow-inner">
+                <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden mb-2">
+                    <div id="adProgressBar" class="fire-btn h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="font-black text-xl text-white"><span id="adsCount" class="text-[#ffaa00]">0</span><span class="text-xs text-gray-500">/15</span></p>
+            </div>
+            <button id="watchAdBtn" onclick="watchAdVideo()" class="w-full py-4 fire-btn text-white font-black text-sm btn-press uppercase tracking-widest lang-text" data-hi="वीडियो देखें (WATCH)" data-en="WATCH AD">वीडियो देखें (WATCH)</button>
+        </div>
+    </div>
+
+    <!-- 10. SOCIAL HUB -->
+    <div id="socialPage" class="page p-4 pt-6 relative z-10">
+        <h2 class="text-2xl mt-6 font-black text-white mb-2 uppercase tracking-widest flex items-center gap-3 drop-shadow-lg lang-text" data-hi="<i class='fa-solid fa-users text-[#d84315]'></i> कम्युनिटी" data-en="<i class='fa-solid fa-users text-[#d84315]'></i> COMMUNITY"><i class="fa-solid fa-users text-[#d84315]"></i> कम्युनिटी</h2>
+        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-6 lang-text" data-hi="नए प्लेयर्स को खोजें (FIND PLAYERS)" data-en="FIND PLAYERS">नए प्लेयर्स को खोजें (FIND PLAYERS)</p>
+        <div class="flex gap-2 mb-6 bg-black/50 p-1 rounded-lg border border-orange-500/20 shadow-inner">
+            <button onclick="toggleSocialTab('search')" id="btnTabSearch" class="flex-1 px-4 py-2.5 rounded-md text-xs font-black bg-gradient-to-r from-[#d84315] to-[#ff8c00] text-white shadow-[0_0_10px_rgba(216,67,21,0.4)] transition-colors lang-text" data-hi="खोजें (SEARCH)" data-en="SEARCH">खोजें (SEARCH)</button>
+            <button onclick="toggleSocialTab('requests')" id="btnTabRequests" class="flex-1 px-4 py-2.5 rounded-md text-xs font-black text-gray-400 hover:text-white transition-colors relative lang-text" data-hi="रिक्वेस्ट <span id='reqBadge' class='absolute -top-1 -right-1 bg-red-600 text-white text-[9px] px-1.5 py-0.5 rounded-full hidden'>0</span>" data-en="REQUESTS <span id='reqBadge' class='absolute -top-1 -right-1 bg-red-600 text-white text-[9px] px-1.5 py-0.5 rounded-full hidden'>0</span>">रिक्वेस्ट <span id="reqBadge" class="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] px-1.5 py-0.5 rounded-full hidden">0</span></button>
+        </div>
+        <div id="tabSearchPlayer">
+            <div class="glass-card p-6 mb-6">
+                <p class="text-[10px] font-black text-[#ffaa00] uppercase tracking-widest mb-3 lang-text" data-hi="UID या नाम से खोजें" data-en="SEARCH BY UID/NAME">UID या नाम से खोजें</p>
+                <div class="relative flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="globalSearchInput" placeholder="Player UID..." class="w-full py-4 pl-11 pr-4 rounded-xl bg-black/40 border border-orange-500/20 outline-none font-bold text-sm text-white focus:border-[#ffaa00] transition-colors">
+                </div>
+                <button onclick="playSound('click'); openSearchModal()" class="w-full py-3.5 mt-1 fire-btn text-white font-black btn-press uppercase tracking-widest text-xs lang-text" data-hi="<i class='fa-solid fa-user-magnifying-glass mr-2'></i> सर्च करें" data-en="<i class='fa-solid fa-user-magnifying-glass mr-2'></i> SEARCH"><i class="fa-solid fa-user-magnifying-glass mr-2"></i> सर्च करें</button>
+            </div>
+        </div>
+        <div id="tabFollowRequests" class="hidden"><div id="followRequestsList" class="flex flex-col gap-3"><div class="glass-card p-8 text-center bg-black/30 border-dashed border-gray-700"><i class="fa-solid fa-user-clock text-4xl text-gray-600 mb-3"></i><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest lang-text" data-hi="कोई रिक्वेस्ट नहीं है (NO REQUESTS)" data-en="NO REQUESTS PENDING">कोई रिक्वेस्ट नहीं है (NO REQUESTS)</p></div></div></div>
+    </div>
+
+    <!-- 11. PROFILE PAGE -->
+    <div id="profilePage" class="page p-4 pt-6">
+        <h2 class="text-2xl mt-6 font-black text-white mb-8 uppercase tracking-widest text-center drop-shadow-lg lang-text" data-hi="प्रोफाइल (PROFILE)" data-en="PROFILE">प्रोफाइल (PROFILE)</h2>
+        <div class="glass-card p-8 text-center mb-6 relative overflow-visible mt-8 border-t-4 border-[#d84315]">
+            <div id="topVipSticker" class="absolute -top-10 left-1/2 transform -translate-x-1/2 cursor-pointer btn-press z-40 bg-black/80 rounded-full p-1 shadow-[0_0_15px_rgba(216,67,21,0.4)] border border-orange-500/40" onclick="playSound('click'); showVIPModal();"></div>
+            <div class="relative w-32 h-32 mx-auto mt-4 mb-4 flex justify-center items-center">
+                <div class="avatar-frame" id="myAvatarFrame" style="display: none;"></div>
+                <div class="w-[120px] h-[120px] rounded-full border-[3px] border-[#0a050a] p-1 bg-black/80 relative z-10 overflow-hidden shadow-[0_0_15px_rgba(216,67,21,0.3)]">
+                    <img id="profileImg" src="" class="w-full h-full rounded-full object-cover hidden">
+                    <div id="profileInitial" class="w-full h-full flex items-center justify-center bg-gray-800 text-gray-400 font-black text-5xl rounded-full">P</div>
+                </div>
+                <label for="profileUpload" class="absolute bottom-0 right-0 bg-[#0a050a] w-10 h-10 rounded-full border-[2px] border-[#d84315] flex items-center justify-center cursor-pointer z-30 shadow-[0_0_10px_rgba(216,67,21,0.6)]"><i class="fa-solid fa-camera text-white text-[12px]"></i></label>
+                <input type="file" id="profileUpload" accept="image/*" class="hidden" onchange="uploadProfileImage(event)">
+            </div>
+            <h3 class="text-3xl font-black text-white relative z-10 tracking-widest uppercase flex items-center justify-center gap-1 mt-2 text-shadow"><span class="u-name">Loading...</span><span class="u-verified"></span></h3>
+            <div id="vipBadgeContainer" class="mt-2 flex justify-center relative z-10"></div>
+            <div class="mt-3 w-full px-4"><input type="text" id="userBio" placeholder="Add a bio..." class="w-full text-center bg-transparent border-b border-orange-500/20 focus:border-[#ffaa00] outline-none text-[11px] font-bold text-gray-400 pb-1 italic transition-colors" onchange="updateBio(this.value)"></div>
+            
+            <div class="ultra-stats-grid w-full mt-6">
+                <div class="dark-stat-card"><i class="fa-solid fa-users text-orange-500"></i><p class="text-[9px] text-gray-400 font-black uppercase mb-1">Followers</p><h4 class="stat-val text-orange-400" id="p-followers">0</h4></div>
+                <div class="dark-stat-card"><i class="fa-solid fa-heart text-rose-500"></i><p class="text-[9px] text-gray-400 font-black uppercase mb-1">Likes</p><h4 class="stat-val text-rose-500" id="p-likes">0</h4></div>
+                <div class="dark-stat-card"><i class="fa-solid fa-bolt text-emerald-400"></i><p class="text-[9px] text-gray-400 font-black uppercase mb-1">Win Rate</p><h4 class="stat-val text-emerald-400" id="p-winrate">0%</h4></div>
+                <div class="dark-stat-card"><i class="fa-solid fa-gamepad text-blue-400"></i><p class="text-[9px] text-gray-400 font-black uppercase mb-1">Matches</p><h4 class="stat-val text-blue-400" id="p-matches">0</h4></div>
+                <div class="dark-stat-card"><i class="fa-solid fa-trophy text-yellow-400"></i><p class="text-[9px] text-gray-400 font-black uppercase mb-1">Wins</p><h4 class="stat-val text-yellow-400" id="p-wins">0</h4></div>
+                <div class="dark-stat-card"><i class="fa-solid fa-skull text-red-500"></i><p class="text-[9px] text-gray-400 font-black uppercase mb-1">Kills</p><h4 class="stat-val text-red-500" id="p-kills">0</h4></div>
+            </div>
+            <div class="flex justify-center relative z-10 mt-6">
+                <div class="bg-black/50 border border-orange-500/20 px-5 py-3 rounded-xl shadow-[0_0_10px_rgba(255,100,0,0.1)] flex items-center gap-3">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">UID:</span>
+                    <span id="playerUIDDisplay" class="font-mono font-black text-white text-base tracking-wider drop-shadow-md">---------</span>
+                    <i class="fa-regular fa-copy text-[#ffaa00] cursor-pointer active:scale-90 transition text-xl ml-1 drop-shadow-[0_0_5px_rgba(255,170,0,0.5)]" onclick="copyPlayerUID()"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- WhatsApp Support Button -->
+        <button onclick="playSound('click'); window.open('https://wa.me/916350370985', '_blank')" class="w-full py-4 bg-gradient-to-r from-[#0f766e] to-[#047857] text-white font-black rounded-xl flex items-center justify-center gap-3 mb-6 btn-press uppercase tracking-widest shadow-[0_0_15px_rgba(4,120,87,0.4)] border border-[#0f766e] lang-text" data-hi="<i class='fa-brands fa-whatsapp text-2xl'></i> सहायता (SUPPORT)" data-en="<i class='fa-brands fa-whatsapp text-2xl'></i> SUPPORT"><i class="fa-brands fa-whatsapp text-2xl"></i> सहायता (SUPPORT)</button>
+
+        <!-- 🔥 VIDEO REWARDS ON PROFILE PAGE 🔥 -->
+        <div class="glass-card p-4 mb-6 bg-black/40 border border-orange-500/20 text-center flex flex-col items-center">
+            <h3 class="text-sm font-black text-white mb-1 uppercase tracking-widest lang-text" data-hi="वीडियो रिवॉर्ड्स" data-en="Video Rewards">वीडियो रिवॉर्ड्स</h3>
+            <p class="text-[9px] text-gray-400 font-bold mb-3 uppercase tracking-widest lang-text" data-hi="15 ऐड देखें = <span class='text-[#ffaa00]'>5 डायमंड्स</span>" data-en="WATCH 15 ADS = <span class='text-[#ffaa00]'>5 DIAMONDS</span>">15 ऐड देखें = <span class="text-[#ffaa00]">5 डायमंड्स</span></p>
+            <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden mb-2">
+                <div id="profileAdProgressBar" class="fire-btn h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="font-black text-sm text-white mb-3"><span id="profileAdsCount" class="text-[#ffaa00]">0</span><span class="text-xs text-gray-500">/15</span></p>
+            <button onclick="watchAdVideo()" class="w-full py-3 fire-btn text-white font-black text-xs btn-press uppercase tracking-widest lang-text" data-hi="वीडियो देखें (WATCH)" data-en="WATCH AD">वीडियो देखें (WATCH)</button>
+        </div>
+
+        <div class="glass-card overflow-hidden flex flex-col mb-6">
+            <button onclick="playSound('click'); logoutUser();" class="p-4 text-left font-black text-red-400 hover:bg-red-900/20 flex items-center gap-4 text-xs uppercase tracking-widest transition-colors lang-text" data-hi="<div class='w-8 h-8 rounded-lg bg-red-900/40 flex items-center justify-center border border-red-500/30'><i class='fa-solid fa-power-off text-red-400'></i></div> लॉगआउट (LOGOUT)" data-en="<div class='w-8 h-8 rounded-lg bg-red-900/40 flex items-center justify-center border border-red-500/30'><i class='fa-solid fa-power-off text-red-400'></i></div> LOGOUT"><div class="w-8 h-8 rounded-lg bg-red-900/40 flex items-center justify-center border border-red-500/30"><i class="fa-solid fa-power-off text-red-400"></i></div> लॉगआउट (LOGOUT)</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div id="bottomNav" class="fixed bottom-0 left-0 w-full z-50 hidden pb-safe">
+        <div class="flex justify-between items-center px-2 py-2 w-full h-full overflow-x-auto whitespace-nowrap">
+            <div class="nav-item" onclick="playSound('click'); navigateTo('homePage');"><i class="fa-solid fa-gamepad text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="होम" data-en="HOME">होम</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('casinoGamePage');"><i class="fa-solid fa-bomb text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="माइंस" data-en="MINES">माइंस</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('tournamentPage');"><i class="fa-solid fa-trophy text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="मैच" data-en="MATCH">मैच</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('storePage');"><i class="fa-solid fa-store text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="स्टोर" data-en="STORE">स्टोर</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('vaultPage');"><i class="fa-solid fa-door-closed text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="तिजोरी" data-en="VAULT">तिजोरी</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('leaderboardPage');"><i class="fa-solid fa-ranking-star text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="टॉप" data-en="TOP">टॉप</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('walletPage');"><i class="fa-solid fa-wallet text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="वॉलेट" data-en="WALLET">वॉलेट</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('socialPage');"><i class="fa-solid fa-users text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="सोशल" data-en="SOCIAL">सोशल</span></div>
+            <div class="nav-item" onclick="playSound('click'); navigateTo('profilePage');"><i class="fa-solid fa-user-astronaut text-xl mb-1"></i><span class="text-[8px] font-bold uppercase tracking-widest lang-text" data-hi="प्रोफाइल" data-en="PROFILE">प्रोफाइल</span></div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="paymentModal" class="fixed inset-0 bg-black/90 z-[10000] hidden flex flex-col items-center justify-center p-4 backdrop-blur-md">
+        <div class="glass-card w-full max-w-md p-6 relative shadow-[0_0_30px_rgba(216,67,21,0.5)] border-t-4 border-[#ffaa00]">
+            <i class="fa-solid fa-times absolute top-4 right-4 text-gray-400 text-2xl cursor-pointer hover:text-white transition" onclick="playSound('click'); $('paymentModal').classList.add('hidden')"></i>
+            <h2 class="text-2xl font-black text-white mb-6 text-center uppercase tracking-widest lang-text" data-hi="पेमेंट करें" data-en="MAKE PAYMENT">पेमेंट करें</h2>
+            <div class="bg-black/50 p-5 rounded-xl border border-orange-500/30 mb-5 text-center shadow-inner">
+                <p class="text-[10px] font-bold text-gray-400 mb-2 uppercase tracking-widest lang-text" data-hi="इस UPI ID पर पैसे भेजें:" data-en="Send money to this UPI ID:">इस UPI ID पर पैसे भेजें:</p>
+                <div class="bg-orange-900/30 py-3 rounded-xl border border-orange-500/40 mb-3 flex items-center justify-center gap-3 cursor-pointer btn-press" onclick="copyUpiId()">
+                    <p class="text-xl font-black text-[#ffaa00] tracking-wider drop-shadow-md" id="adminUpiIdDisplay">loading...</p>
+                    <i class="fa-solid fa-copy text-white text-lg"></i>
+                </div>
+                <p class="text-xs font-black text-white uppercase tracking-widest lang-text" data-hi="अमाउंट:" data-en="Amount:">अमाउंट: ₹<span id="payAmountDisplay" class="text-emerald-400 text-2xl ml-1">0</span></p>
+            </div>
+            <input type="number" id="utrNumber" placeholder="UTR / Ref No. (12 Digits)" class="w-full mb-6 p-4 rounded-xl bg-black/60 border border-emerald-500/40 text-emerald-400 outline-none focus:border-emerald-400 font-black text-center tracking-widest text-lg shadow-inner">
+            <button onclick="submitPayment()" class="w-full py-4 bg-gradient-to-r from-emerald-600 to-emerald-800 text-white font-black rounded-xl btn-press uppercase tracking-widest text-sm shadow-[0_0_15px_rgba(16,185,129,0.4)] border border-emerald-500 lang-text" data-hi="रिक्वेस्ट सबमिट करें" data-en="SUBMIT REQUEST">रिक्वेस्ट सबमिट करें</button>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div id="playerProfileModal" class="fixed inset-0 bg-black/90 z-[10000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="glass-card w-full max-w-md relative border-t-4 border-[#d84315] shadow-[0_0_30px_rgba(216,67,21,0.3)] overflow-hidden pb-4">
+            <div class="absolute top-0 left-0 w-full h-24 bg-gradient-to-b from-orange-900/30 to-transparent z-0"></div>
+            <i class="fa-solid fa-times absolute top-4 right-4 text-gray-400 text-2xl btn-press cursor-pointer hover:text-white transition z-20" onclick="playSound('click'); $('playerProfileModal').classList.add('hidden');"></i>
+            <div class="relative z-10 flex flex-col items-center pt-8 px-6">
+                <div class="relative w-28 h-28 mb-3">
+                    <div class="avatar-frame" id="searchUserAvatarFrame" style="display: none;"></div>
+                    <img id="searchUserImg" src="https://via.placeholder.com/150" class="w-full h-full rounded-full border-[3px] border-black shadow-[0_0_10px_#d84315] object-cover relative z-10">
+                    <div id="searchUserBadge" class="absolute -bottom-2 -right-2 transform scale-75 z-20"></div>
+                </div>
+                <h3 class="text-2xl font-black text-white uppercase tracking-widest flex items-center gap-1 mb-1 text-shadow"><span id="searchUserName">Player</span><span id="searchUserVerified"></span></h3>
+                <p class="text-[10px] font-mono text-gray-400 bg-black/40 px-3 py-1 rounded-full border border-orange-500/20 mb-2">UID: <span id="searchUserUID">---------</span></p>
+                <p class="text-xs font-bold text-gray-400 italic text-center w-full mb-4" id="searchUserBio">"No bio added yet."</p>
+
+                <div class="ultra-stats-grid w-full mb-6 gap-2">
+                    <div class="dark-stat-card py-3"><p class="text-[8px] text-gray-400 font-black uppercase mb-0.5">Followers</p><h4 class="text-lg font-black text-orange-400" id="sp-followers">0</h4></div>
+                    <div class="dark-stat-card py-3"><p class="text-[8px] text-gray-400 font-black uppercase mb-0.5">Likes</p><h4 class="text-lg font-black text-rose-500" id="sp-likes">0</h4></div>
+                    <div class="dark-stat-card py-3"><p class="text-[8px] text-gray-400 font-black uppercase mb-0.5">Win Rate</p><h4 class="text-lg font-black text-emerald-400" id="sp-winrate">0%</h4></div>
+                    <div class="dark-stat-card py-3"><p class="text-[8px] text-gray-400 font-black uppercase mb-0.5">Matches</p><h4 class="text-base font-black text-blue-400" id="sp-matches">0</h4></div>
+                    <div class="dark-stat-card py-3"><p class="text-[8px] text-gray-400 font-black uppercase mb-0.5">Wins</p><h4 class="text-base font-black text-yellow-400" id="sp-wins">0</h4></div>
+                    <div class="dark-stat-card py-3"><p class="text-[8px] text-gray-400 font-black uppercase mb-0.5">Kills</p><h4 class="text-base font-black text-red-500" id="sp-kills">0</h4></div>
+                </div>
+
+                <div class="flex w-full gap-3">
+                    <button onclick="likeUserProfile()" id="btnLikeUser" class="flex-1 py-3.5 bg-orange-900/20 text-orange-400 font-black rounded-xl border border-orange-500/30 btn-press uppercase tracking-widest text-xs flex items-center justify-center gap-2 shadow-[0_0_10px_rgba(255,100,0,0.1)] lang-text" data-hi="<i class='fa-solid fa-heart'></i> लाइक करें" data-en="<i class='fa-solid fa-heart'></i> LIKE"><i class="fa-solid fa-heart"></i> लाइक करें</button>
+                    <button onclick="sendFollowRequest()" id="btnFollowUser" class="flex-1 py-3.5 bg-gray-200 text-black font-black rounded-xl border border-gray-400 btn-press uppercase tracking-widest text-xs flex items-center justify-center gap-2 lang-text" data-hi="<i class='fa-solid fa-user-plus'></i> फॉलो करें" data-en="<i class='fa-solid fa-user-plus'></i> FOLLOW"><i class="fa-solid fa-user-plus"></i> फॉलो करें</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="vipModal" class="fixed inset-0 bg-black/90 z-[10000] hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-gray-900 rounded-[24px] w-full max-w-md relative shadow-[0_0_20px_rgba(250,204,21,0.2)] flex flex-col border-[2px] border-[#f5a623] max-h-[85vh]">
+            <div class="p-5 flex justify-between items-center border-b border-gray-800"><h2 class="text-xl font-black text-white uppercase tracking-widest flex items-center gap-2"><i class="fa-solid fa-ranking-star text-yellow-500"></i> VIP TIERS</h2><i class="fa-solid fa-times text-gray-400 text-2xl btn-press cursor-pointer hover:text-white" onclick="playSound('click'); $('vipModal').classList.add('hidden');"></i></div>
+            <div class="p-5 overflow-y-auto flex-1"><div class="bg-yellow-900/10 border border-yellow-500/20 p-5 rounded-xl text-center mb-5"><div id="modalCurrentVip" class="flex justify-center mb-3"></div><p class="text-sm font-bold text-gray-400">Followers: <span class="text-[#d84315] font-black text-xl drop-shadow-sm" id="modalTotalDep">0</span></p></div><div id="vipProgressMsg" class="bg-black/40 text-gray-400 text-xs font-bold p-3 rounded-lg text-center mb-5 border border-gray-800"></div><div id="vipTierList"></div></div>
+        </div>
+    </div>
+    
+    <div id="actionModal" class="fixed inset-0 bg-black/90 z-[10000] hidden flex items-center justify-center p-4 backdrop-blur-sm"><div class="glass-card p-6 w-full max-w-sm relative border-t-4 border-[#d84315] shadow-[0_10px_40px_rgba(0,0,0,0.8)] max-h-[90vh] overflow-y-auto bg-gray-900"><i class="fa-solid fa-times absolute top-5 right-5 text-gray-400 text-xl btn-press cursor-pointer hover:text-white transition" onclick="playSound('click'); closeModal();"></i><h2 id="modalTitle" class="text-lg font-black text-[#d84315] mb-4 uppercase tracking-widest border-b border-gray-700 pb-3">Action</h2><div id="modalBody"></div></div></div>
+<!-- 🔥 SCRIPTS START 🔥 -->
+<script>
+    // 🔥 ANTI-HACK & ANTI-CHEAT SYSTEM 🔥
+    document.addEventListener('contextmenu', e => e.preventDefault()); 
+    const $ = id => document.getElementById(id);
+    
+    // 🔥 ADMIN PAYMENT UPI ID 🔥
+    const ADMIN_UPI_ID = "9318441593@ybl"; 
+
+    // FIREBASE CONFIGURATION (Do not change)
+    const firebaseConfig = { 
+        apiKey: "AIzaSyAzGeNzf9xORztLHYBU6kWvQU47al64Jb0", 
+        authDomain: "mdkhursheed07-8d355.firebaseapp.com", 
+        databaseURL: "https://mdkhursheed07-8d355-default-rtdb.firebaseio.com", 
+        projectId: "mdkhursheed07-8d355", 
+        storageBucket: "mdkhursheed07-8d355.firebasestorage.app", 
+        messagingSenderId: "7768772598", 
+        appId: "1:7768772598:web:ae3c5a2bbcdccacbf081d7" 
+    };
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); } 
+    const auth = firebase.auth(); 
+    const db = firebase.database();
+    
+    let currentUser = null; 
+    let userData = { username: 'Player', email: '', wallet_balance: 0, photo_url: '', referral_code: '', player_uid: '', role: 'user', followers: 0, likes: 0, matches: 0, wins: 0, kills: 0, bio: '', ads_watched: 0 };
+    let adminSettings = {}; 
+    let currentLang = localStorage.getItem('appLang') || 'hi'; 
+    
+    function formatNumber(num) {
+        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+        return num;
+    }
+
+    const sfx = { click: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'), win: new Audio('https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3'), lose: new Audio('https://assets.mixkit.co/active_storage/sfx/3148/3148-preview.mp3'), boom: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'), cashout: new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3') }; 
+    let bgm = new Audio('https://www.soundjay.com/free-music/funny-bit-1.mp3'); bgm.loop = true; bgm.volume = 0.4;
+    function playSound(t) { try { sfx[t].currentTime = 0; sfx[t].play().catch(e=>{}); } catch(e){} } 
+    function playBGM() { try { bgm.play().catch(e=>{}); } catch(e){} } 
+    function stopBGM() { try { bgm.pause(); bgm.currentTime = 0; } catch(e){} }
+    
+    function showToast(msg, type = 'success') { 
+        const t = $('toast'); 
+        t.innerHTML = type==='success' ? `<i class="fa-solid fa-check text-emerald-400 mr-2 text-lg"></i> ${msg}` : `<i class="fa-solid fa-triangle-exclamation text-red-500 mr-2 text-lg"></i> ${msg}`; 
+        t.style.borderColor = type==='success' ? '#10b981' : '#d84315'; 
+        t.style.opacity = '1'; t.style.transform = 'translate(-50%, 10px)'; 
+        setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translate(-50%, -10px)'; }, 3000); 
+    }
+
+    function generateId() { return Math.random().toString(36).substr(2, 9); }
+    function generatePlayerUID() { return Math.floor(100000000 + Math.random() * 900000000).toString(); }
+
+    window.copyPlayerUID = function() {
+        if(!userData || !userData.player_uid) return;
+        navigator.clipboard.writeText(userData.player_uid); playSound('click'); 
+        showToast(currentLang==='en'?'Player UID Copied!':'Player UID कॉपी हो गई!', 'success');
+    }
+
+    // 🔥 LANGUAGE TOGGLE FUNCTION 🔥
+    function setLanguage(lang) {
+        currentLang = lang;
+        $('langBtnText').innerText = currentLang === 'hi' ? 'हिंदी/EN' : 'EN/HI';
+        document.querySelectorAll('.lang-text').forEach(el => {
+            const translation = el.getAttribute(`data-${currentLang}`);
+            if(translation) el.innerHTML = translation;
+        });
+    }
+
+    window.toggleLanguage = function() {
+        currentLang = currentLang === 'hi' ? 'en' : 'hi';
+        localStorage.setItem('appLang', currentLang);
+        setLanguage(currentLang);
+        showToast(currentLang === 'en' ? 'Language changed to English' : 'भाषा हिंदी में बदल गई', 'success');
+    }
+
+    // ADMIN REAL-TIME SETTINGS & BRAND AD CODE
+    db.ref('admin_settings').on('value', snap => { 
+        if(snap.exists()){ 
+            const d = snap.val() || {}; adminSettings = d; 
+            if(d.login_video && $('bgVideoPlayer')) { 
+                $('bgVideoPlayer').src = d.login_video; 
+                // Video visibility is now handled properly in navigateTo()
+                if(previousPage === 'loginPage') $('loginVideoBg').style.display = 'block';
+            }
+            if(d.banner_1 && $('bannerImg1')) $('bannerImg1').src = d.banner_1;
+            if(d.banner_2 && $('bannerImg2')) $('bannerImg2').src = d.banner_2;
+            if(d.banner_3 && $('bannerImg3')) $('bannerImg3').src = d.banner_3;
+            
+            // ADMIN AD BANNER CODE
+            if(d.ad_code && $('dynamicAdPlacement')) {
+                $('dynamicAdPlacement').innerHTML = d.ad_code;
+                $('adminAdContainer').classList.remove('border-dashed');
+            }
+        }
+    });
+
+    // 🔥 AUTO SLIDER FIX 🔥
+    let currentSlide = 0;
+    let sliderInterval = null; 
+    function initSlider() {
+        const slider = $('homeSlider'); const dotsContainer = $('sliderDots');
+        if(!slider || !dotsContainer) return;
+        const slides = slider.children; const dots = dotsContainer.children;
+        if(slides.length === 0) return;
+        
+        if(sliderInterval) clearInterval(sliderInterval); 
+        
+        sliderInterval = setInterval(() => {
+            currentSlide = (currentSlide + 1) % slides.length;
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            for(let i=0; i<dots.length; i++) { dots[i].style.opacity = i === currentSlide ? '1' : '0.4'; }
+        }, 3000);
+    }
+
+    let previousPage = 'loginPage';
+    window.navigateTo = function(pageId) { 
+        previousPage = pageId;
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); 
+        $(pageId).classList.add('active'); window.scrollTo(0, 0); stopBGM(); 
+        
+        // 🔥 VIDEO FIX: Hide video on all pages except loginPage 🔥
+        if(pageId === 'loginPage' && adminSettings && adminSettings.login_video) {
+            $('loginVideoBg').style.display = 'block';
+        } else {
+            $('loginVideoBg').style.display = 'none';
+        }
+
+        if (pageId !== 'loginPage') { 
+            $('bottomNav').classList.remove('hidden'); 
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('nav-active')); 
+            const map = { homePage:0, casinoGamePage:1, tournamentPage:2, storePage:3, vaultPage:4, leaderboardPage:5, walletPage:6, socialPage:7, profilePage:8 }; 
+            if(map[pageId] !== undefined && document.querySelectorAll('.nav-item')[map[pageId]]) document.querySelectorAll('.nav-item')[map[pageId]].classList.add('nav-active'); 
+            loadPageContent(pageId); 
+        } else { $('bottomNav').classList.add('hidden'); } 
+    }
+    window.goBack = function() { playSound('click'); navigateTo(previousPage); }
+
+    function loadPageContent(pageId) { 
+        if(pageId === 'homePage') { if(typeof loadHomeTournaments === "function") loadHomeTournaments(); }
+        else if(pageId === 'walletPage') { switchWalletTab('add'); loadWalletHistory(); }
+        else if(pageId === 'tournamentPage') { if(typeof setTournamentCategory === "function") setTournamentCategory('Full Map'); }
+        else if(pageId === 'casinoGamePage') { if(!minesState.playing) resetMinesGame(); }
+        else if(pageId === 'storePage') { loadStore(); }
+        else if(pageId === 'leaderboardPage') { loadLeaderboard(); }
+        else if(pageId === 'adsRewardPage') { if(typeof setupScratchCard === "function") setupScratchCard(false); }
+    }
+
+    // Dummy functions to prevent JS errors if tournament logic is in external file
+    window.loadHomeTournaments = window.loadHomeTournaments || function(){};
+    window.setTournamentCategory = window.setTournamentCategory || function(){};
+    window.loadTournaments = window.loadTournaments || function(){};
+    window.setupScratchCard = window.setupScratchCard || function(){};
+
+    // 🔥 VIP TIERS 🔥
+    const vipTiers =[ 
+        { name: 'Diamond V', min: 0, html: '<svg viewBox="0 0 100 100" class="w-12 h-12 glow-diamond"><polygon points="50,10 90,35 90,65 50,90 10,65 10,35" fill="#a855f7"/><polygon points="25,40 75,40 50,75" fill="#e9d5ff"/></svg>', class: 'bg-purple-900/30 text-purple-300 border border-purple-500/40', frameClass: 'frame-default' }, 
+        { name: 'Heroic', min: 1000, html: '<svg viewBox="0 0 100 100" class="w-14 h-14 glow-heroic"><path d="M50,25 L90,15 L75,40 L95,50 L50,85 L5,50 L25,40 L10,15 Z" fill="#1e293b"/><polygon points="50,30 75,45 50,80 25,45" fill="#d84315"/></svg>', class: 'bg-red-900/30 text-red-300 border border-red-500/40', frameClass: 'frame-heroic' }, 
+        { name: 'Master', min: 3500, html: '<svg viewBox="0 0 100 100" class="w-14 h-14 glow-master"><polygon points="50,10 95,30 95,70 50,90 5,70 5,30" fill="#ff8c00"/><polygon points="50,25 80,40 80,60 50,75 20,60 20,40" fill="#fff7ed"/></svg>', class: 'bg-orange-900/30 text-orange-300 border border-orange-500/40', frameClass: 'frame-master' }, 
+        { name: 'Grandmaster', min: 10000, html: '<svg viewBox="0 0 100 100" class="w-16 h-16 glow-grandmaster"><polygon points="50,15 95,5 70,25 100,35 65,55" fill="#facc15"/><polygon points="50,32 72,45 72,70 50,85 28,70 28,45" fill="#a855f7"/></svg>', class: 'bg-yellow-900/30 text-yellow-300 border border-yellow-500/40', frameClass: 'frame-grandmaster' }, 
+        { name: 'V-Badge', min: 40000, html: '<svg viewBox="0 0 100 100" class="w-16 h-16 glow-vbadge"><polygon points="50,5 95,25 95,75 50,95 5,75 5,25" fill="#d84315" stroke="#facc15" stroke-width="8"/><text x="50" y="73" font-family="Arial Black" font-size="55" font-weight="900" fill="#facc15" text-anchor="middle">V</text></svg>', class: 'bg-gradient-to-r from-red-800/80 to-red-950/80 text-yellow-300 border border-yellow-400/50', frameClass: 'frame-vbadge' } 
+    ];
+    
+    function calculateVIP(totalFollowers) { 
+        let currentTier = vipTiers[0]; let nextTier = null; 
+        for(let i=0; i<vipTiers.length; i++) { if(totalFollowers >= vipTiers[i].min) { currentTier = vipTiers[i]; if(i+1 < vipTiers.length) nextTier = vipTiers[i+1]; else nextTier = null; } } 
+        return { current: currentTier, next: nextTier }; 
+    }
+
+    auth.onAuthStateChanged(async user => { 
+        if (user) { 
+            currentUser = user; 
+            db.ref(`users/${user.uid}`).on('value', snap => { 
+                if(snap.exists()) { 
+                    userData = snap.val(); 
+                    // 🔥 UID AUTO-FIX: अगर किसी का UID मिसिंग है, तो तुरंत नया बना दो 🔥
+                    if(!userData.player_uid || userData.player_uid === '') {
+                        const newUid = generatePlayerUID();
+                        db.ref(`users/${user.uid}/player_uid`).set(newUid);
+                        userData.player_uid = newUid;
+                    }
+                    updateGlobalUI(); 
+                } 
+            }); 
+            $('globalLoader').style.display = 'none'; 
+            setLanguage(currentLang); 
+            navigateTo('homePage'); 
+            initSlider(); 
+        } else { currentUser = null; $('globalLoader').style.display = 'none'; setLanguage(currentLang); navigateTo('loginPage'); } 
+    });
+
+    function updateGlobalUI() { 
+        if(!userData) return; 
+        document.querySelectorAll('.u-name').forEach(e => e.innerText = userData.username || 'Player'); 
+        document.querySelectorAll('.u-bal').forEach(e => e.innerText = parseFloat(userData.wallet_balance || 0).toFixed(0)); 
+        
+        const fCount = userData.followers || 0;
+        const isVerified = fCount >= 1000000;
+        document.querySelectorAll('.u-verified').forEach(e => {
+            e.innerHTML = isVerified ? '<i class="fa-solid fa-circle-check text-blue-400 text-[0.8em] ml-1" style="filter: drop-shadow(0 1px 2px rgba(59,130,246,0.8));"></i>' : '';
+        });
+
+        if($('p-followers')) $('p-followers').innerText = formatNumber(fCount);
+        if($('p-likes')) $('p-likes').innerText = formatNumber(userData.likes || 0);
+        const m = userData.matches || 0; const w = userData.wins || 0;
+        if($('p-winrate')) $('p-winrate').innerText = m > 0 ? Math.round((w/m)*100) + '%' : '0%';
+        if($('p-matches')) $('p-matches').innerText = formatNumber(m);
+        if($('p-wins')) $('p-wins').innerText = formatNumber(w);
+        if($('p-kills')) $('p-kills').innerText = formatNumber(userData.kills || 0);
+        if($('userBio')) $('userBio').value = userData.bio || '';
+        
+        // 🔥 UID Display Update 🔥
+        if($('playerUIDDisplay')) $('playerUIDDisplay').innerText = userData.player_uid || '---------';
+        
+        // Update Ads UI in both Rewards Hub & Profile Page
+        const ads = userData.ads_watched || 0;
+        if($('adsCount')) {
+            $('adsCount').innerText = ads; $('adProgressBar').style.width = `${(ads/15)*100}%`;
+        }
+        if($('profileAdsCount')) {
+            $('profileAdsCount').innerText = ads; $('profileAdProgressBar').style.width = `${(ads/15)*100}%`;
+        }
+
+        const vipInfo = calculateVIP(fCount); 
+        if(userData.photo_url) { 
+            if($('profileImg')) { $('profileImg').src = userData.photo_url; $('profileImg').classList.remove('hidden'); } 
+            if($('profileInitial')) $('profileInitial').classList.add('hidden'); 
+            document.querySelectorAll('.avatar-frame').forEach(f => { f.style.display = 'block'; f.className = `avatar-frame ${vipInfo.current.frameClass}`; });
+        } else { 
+            if($('profileImg')) $('profileImg').classList.add('hidden'); 
+            if($('profileInitial')) { $('profileInitial').innerText = (userData.username||'P').charAt(0).toUpperCase(); $('profileInitial').classList.remove('hidden'); } 
+            document.querySelectorAll('.avatar-frame').forEach(f => f.style.display = 'none');
+        } 
+        
+        if($('topVipSticker')) { $('topVipSticker').innerHTML = `<div class="transform hover:scale-110 transition-transform">${vipInfo.current.html}</div>`; } 
+        if($('homeVipBadge')) $('homeVipBadge').innerHTML = `<div class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest cursor-pointer btn-press ${vipInfo.current.class}" onclick="playSound('click'); navigateTo('profilePage'); setTimeout(()=>showVIPModal(), 100);">${vipInfo.current.name}</div>`; 
+        if($('vipBadgeContainer')) $('vipBadgeContainer').innerHTML = `<div class="inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest cursor-pointer btn-press ${vipInfo.current.class}" onclick="playSound('click'); showVIPModal();">${vipInfo.current.name}</div>`; 
+    }
+
+    let isLogin = true; 
+    window.toggleAuthMode = function() { playSound('click'); isLogin = !isLogin; $('loginForm').style.display = isLogin ? 'block' : 'none'; $('signupForm').style.display = isLogin ? 'none' : 'block'; if($('authTitleText')) $('authTitleText').innerText = isLogin ? (currentLang==='en'?"LOGIN":"लॉगिन करें") : (currentLang==='en'?"REGISTER":"अकाउंट बनाएं"); }
+    
+    window.loginUser = async function() { playSound('click'); const e = $('loginEmail').value, p = $('loginPassword').value; if(!e||!p) return showToast(currentLang==='en'?'Fill details':'डिटेल्स भरें', 'error'); $('globalLoader').style.display = 'flex'; try { await auth.signInWithEmailAndPassword(e, p); } catch(err) { $('globalLoader').style.display = 'none'; showToast(currentLang==='en'?'Login failed':'लॉगिन फेल हुआ', 'error'); } }
+    
+    window.signupUser = async function() { playSound('click'); const u = $('signupUser').value.trim(), e = $('signupEmail').value.trim(), p = $('signupPassword').value; const isTermsChecked = $('signupTerms').checked; if(!u||!e||!p||!isTermsChecked) return showToast(currentLang==='en'?'Fill all details and accept terms':'सही डिटेल्स भरें और बॉक्स टिक करें', 'error'); $('globalLoader').style.display = 'flex'; try { const cred = await auth.createUserWithEmailAndPassword(e, p); const uid = cred.user.uid; const newPlayerUid = generatePlayerUID(); await db.ref(`users/${uid}`).set({ username: u, email: e, photo_url: '', wallet_balance: 10, player_uid: newPlayerUid, created_at: Date.now(), role: 'user', followers: 0, likes: 0, matches: 0, wins: 0, kills: 0, bio: '', ads_watched: 0 }); await db.ref(`transactions/${uid}/${generateId()}`).set({ amount: 10, type: 'credit', description: 'Welcome Bonus (+10)', created_at: Date.now() }); } catch(err) { $('globalLoader').style.display = 'none'; showToast(currentLang==='en'?'Sign up failed':'साइन अप फेल हुआ', 'error'); } }
+    
+    window.logoutUser = function() { if(confirm(currentLang==='en'?'Do you want to logout?':'क्या आप लॉगआउट करना चाहते हैं?')) auth.signOut(); }
+
+    window.updateBio = async function(val) { if(!currentUser) return; if(val.length > 50) return showToast(currentLang==='en'?'Bio too long!':'Bio बहुत लंबा है!', 'error'); await db.ref(`users/${currentUser.uid}/bio`).set(val.trim()); showToast(currentLang==='en'?'Bio Updated!':'Bio अपडेट हो गया!', 'success'); }
+
+    // 🔥 LEADERBOARD LOGIC 🔥
+    async function loadLeaderboard() {
+        const list = $('leaderboardList'); list.innerHTML = '<div class="text-center py-10"><i class="fa-solid fa-spinner fa-spin text-3xl text-[#d84315] mb-2"></i><p class="text-xs font-bold text-gray-400">Loading...</p></div>';
+        try {
+            const usersSnap = await db.ref('users').once('value');
+            let usersData =[]; 
+            if(usersSnap.exists()) {
+                usersSnap.forEach(c => { const u = c.val(); u.uid = c.key; if(u.username && u.username.trim() !== '') { u.vip = calculateVIP(u.followers || 0).current; usersData.push(u); } });
+                usersData.sort((a, b) => parseFloat(b.wallet_balance || 0) - parseFloat(a.wallet_balance || 0)); usersData = usersData.slice(0, 50);
+                if(usersData.length === 0) { list.innerHTML = `<p class="text-center font-bold text-gray-600 py-10 uppercase text-xs">No Players Found</p>`; return; }
+                
+                let podiumHtml = '<div class="flex items-end justify-center gap-2 mb-6 mt-4">';
+                const top3 = usersData.slice(0, 3); const pOrder =[1, 0, 2]; 
+                pOrder.forEach(idx => {
+                    if(top3[idx]) {
+                        const u = top3[idx]; const height = idx === 0 ? 'h-32' : (idx === 1 ? 'h-24' : 'h-20');
+                        const bg = idx === 0 ? 'bg-gradient-to-t from-yellow-900/80 to-yellow-600/80' : (idx === 1 ? 'bg-gradient-to-t from-gray-700/80 to-gray-500/80' : 'bg-gradient-to-t from-orange-900/80 to-orange-600/80');
+                        const border = idx === 0 ? 'border-yellow-500' : (idx === 1 ? 'border-gray-400' : 'border-orange-500');
+                        const icon = idx === 0 ? '<i class="fa-solid fa-crown text-yellow-300 text-xl"></i>' : `<span class="font-black text-white text-lg">#${idx+1}</span>`;
+                        let miniVipHtml = u.vip.html.replace(/w-12|h-12|w-14|h-14|w-16|h-16/g, 'w-6 h-6').replace(/text-\[55px\]/g, 'text-[12px]'); 
+                        const verifiedTag = (u.followers && u.followers >= 1000000) ? '<i class="fa-solid fa-circle-check text-blue-400 text-[0.8em] ml-1"></i>' : '';
+                        podiumHtml += `<div class="flex flex-col items-center w-1/3"><div class="relative mb-2"><img src="${u.photo_url || 'https://via.placeholder.com/50'}" class="w-12 h-12 rounded-full border-2 ${border} object-cover"><div class="absolute -bottom-2 -right-2 transform scale-75 z-20">${miniVipHtml}</div></div><p class="text-[10px] font-black text-white truncate w-full text-center px-1">${u.username}${verifiedTag}</p><p class="text-[9px] font-bold text-emerald-400 mb-1">${parseFloat(u.wallet_balance||0).toFixed(0)} <i class="fa-solid fa-gem text-[8px] text-[#ff4500]"></i></p><div class="w-full ${height} ${bg} rounded-t-lg shadow-inner flex justify-center pt-2 border-t border-white/20 relative overflow-hidden backdrop-blur-sm">${icon}</div></div>`;
+                    }
+                });
+                podiumHtml += '</div><div class="flex flex-col gap-2">';
+                let listHtml = '';
+                usersData.slice(3).forEach((u, idx) => {
+                    const rank = idx + 4; let miniVipHtml = u.vip.html.replace(/w-12|h-12|w-14|h-14|w-16|h-16/g, 'w-6 h-6').replace(/text-\[55px\]/g, 'text-[12px]');
+                    const verifiedTag = (u.followers && u.followers >= 1000000) ? '<i class="fa-solid fa-circle-check text-blue-400 text-[0.8em] ml-1"></i>' : '';
+                    listHtml += `<div class="flex items-center gap-4 p-3 bg-black/40 rounded-xl shadow-[0_0_10px_rgba(255,100,0,0.05)] border border-orange-500/10"><div class="w-6 h-6 rounded bg-gray-900 flex items-center justify-center font-black text-xs text-gray-400">#${rank}</div><div class="relative"><img src="${u.photo_url || 'https://via.placeholder.com/50'}" class="w-10 h-10 rounded-full border border-gray-700 object-cover"><div class="absolute -bottom-2 -right-2 transform scale-75 z-20">${miniVipHtml}</div></div><div class="flex-1"><p class="font-black text-sm text-white">${u.username}${verifiedTag}</p><p class="text-[8px] font-bold text-gray-500 uppercase tracking-widest">${u.vip.name}</p></div><div class="text-right"><p class="font-black text-emerald-400 text-sm">${parseFloat(u.wallet_balance||0).toFixed(0)} <i class="fa-solid fa-gem text-[10px] text-[#ff4500]"></i></p></div></div>`;
+                });
+                list.innerHTML = podiumHtml + listHtml + '</div>';
+            } else { list.innerHTML = `<p class="text-center font-bold text-gray-600 py-10 uppercase text-xs">No Players Found</p>`; }
+        } catch(e) { list.innerHTML = `<p class="text-center font-bold text-red-500 py-10 uppercase text-xs">Error Loading</p>`; }
+    }
+
+    // VIP MODAL
+    window.showVIPModal = function() { 
+        const fCount = userData.followers || 0;
+        const vipInfo = calculateVIP(fCount); let html = ''; 
+        if(vipInfo.next) { const needed = vipInfo.next.min - fCount; html = currentLang==='en'?`Need <b class="text-[#ffaa00]">${needed} <i class="fa-solid fa-users text-[10px]"></i></b> more followers to reach <b class="text-white">${vipInfo.next.name}</b>!`:`<b class="text-white">${vipInfo.next.name}</b> तक पहुंचने के लिए <b class="text-[#ffaa00]">${needed} <i class="fa-solid fa-users text-[10px]"></i></b> फॉलोअर्स और चाहिए!`; } else { html = currentLang==='en'?`Maximum rank reached!`:`आप मैक्सिमम रैंक पर हैं!`; } 
+        $('vipProgressMsg').innerHTML = html; let listHtml = ''; 
+        vipTiers.slice().reverse().forEach(tier => { 
+            const isCurrent = tier.name === vipInfo.current.name; 
+            const borderStyle = isCurrent ? `border border-orange-500 bg-orange-900/30 scale-105 my-3 shadow-[0_0_15px_rgba(255,100,0,0.3)] z-10 relative` : `border border-gray-800 bg-black/40`; 
+            const checkIcon = isCurrent ? `<i class="fa-solid fa-check-circle text-[#ffaa00] text-xl"></i>` : `<p class="text-[10px] font-bold text-gray-500 whitespace-nowrap">Min: ${formatNumber(tier.min)} <i class="fa-solid fa-users"></i></p>`; 
+            listHtml += `<div class="p-3 flex justify-between items-center rounded-xl ${borderStyle}"><div class="flex items-center gap-4"><div class="w-10 h-10 flex items-center justify-center">${tier.html.replace(/w-12|h-12|w-14|h-14|w-16|h-16/g, 'w-8 h-8')}</div><p class="font-black text-xs text-white uppercase tracking-widest">${tier.name}</p></div><div>${checkIcon}</div></div>`; 
+        }); 
+        $('modalCurrentVip').innerHTML = `<div class="flex flex-col items-center">${vipInfo.current.html}<span class="text-xs font-black text-white mt-2 uppercase tracking-widest text-shadow">${vipInfo.current.name}</span></div>`; 
+        $('modalTotalDep').innerHTML = `${formatNumber(fCount)} <i class="fa-solid fa-users text-sm text-blue-400"></i>`; $('vipTierList').innerHTML = listHtml; $('vipModal').classList.remove('hidden'); 
+    }
+
+    // 🔥 SOCIAL SEARCH & FOLLOW LOGIC 🔥
+    window.toggleSocialTab = function(tabName) {
+        playSound('click');
+        if(tabName === 'search') {
+            $('btnTabSearch').className = "flex-1 px-4 py-2.5 rounded-md text-xs font-black bg-gradient-to-r from-[#d84315] to-[#ff8c00] text-white shadow-[0_0_10px_rgba(216,67,21,0.4)] transition-colors lang-text";
+            $('btnTabRequests').className = "flex-1 px-4 py-2.5 rounded-md text-xs font-black text-gray-400 hover:text-white transition-colors relative lang-text";
+            $('tabSearchPlayer').classList.remove('hidden'); $('tabFollowRequests').classList.add('hidden');
+        } else {
+            $('btnTabRequests').className = "flex-1 px-4 py-2.5 rounded-md text-xs font-black bg-gradient-to-r from-[#d84315] to-[#ff8c00] text-white shadow-[0_0_10px_rgba(216,67,21,0.4)] transition-colors relative lang-text";
+            $('btnTabSearch').className = "flex-1 px-4 py-2.5 rounded-md text-xs font-black text-gray-400 hover:text-white transition-colors lang-text";
+            $('tabFollowRequests').classList.remove('hidden'); $('tabSearchPlayer').classList.add('hidden');
+            loadFollowRequests();
+        }
+    }
+    
+    let currentSearchedUID = null;
+    window.openSearchModal = async function() {
+        playSound('click'); const q = $('globalSearchInput').value.trim().toLowerCase();
+        if(!q) return showToast(currentLang==='en'?'Enter UID or Name!':'UID या नाम डालें!', 'error');
+        $('globalLoader').style.display = 'flex';
+        try {
+            const snap = await db.ref('users').once('value'); let foundUser = null; let foundUid = null;
+            if(snap.exists()) { snap.forEach(child => { const u = child.val(); if((u.player_uid && u.player_uid.toLowerCase() === q) || (u.username && u.username.toLowerCase() === q)) { foundUser = u; foundUid = child.key; } }); }
+            if(foundUser) {
+                currentSearchedUID = foundUid; $('searchUserName').innerText = foundUser.username; $('searchUserUID').innerText = foundUser.player_uid || 'N/A';
+                $('searchUserBio').innerText = foundUser.bio ? `"${foundUser.bio}"` : (currentLang==='en'?'"No bio added yet."':'"कोई बायो नहीं है।"');
+                $('searchUserImg').src = foundUser.photo_url || 'https://via.placeholder.com/150';
+                const f = foundUser.followers || 0;
+                $('searchUserVerified').innerHTML = f >= 1000000 ? '<i class="fa-solid fa-circle-check text-blue-400 text-[0.8em] ml-1"></i>' : '';
+                $('sp-followers').innerText = formatNumber(f); $('sp-likes').innerText = formatNumber(foundUser.likes || 0);
+                const m = foundUser.matches || 0; const w = foundUser.wins || 0;
+                $('sp-winrate').innerText = m > 0 ? Math.round((w/m)*100) + '%' : '0%';
+                $('sp-matches').innerText = formatNumber(m); $('sp-wins').innerText = formatNumber(w); $('sp-kills').innerText = formatNumber(foundUser.kills || 0);
+                
+                const svip = calculateVIP(f);
+                $('searchUserBadge').innerHTML = svip.current.html.replace(/w-12|h-12|w-14|h-14|w-16|h-16|w-20|h-20/g, 'w-8 h-8').replace(/text-\[55px\]/g, 'text-[22px]');
+                if($('searchUserAvatarFrame')) {
+                    $('searchUserAvatarFrame').style.display = 'block';
+                    $('searchUserAvatarFrame').className = `avatar-frame ${svip.current.frameClass}`;
+                }
+
+                const reqSnap = await db.ref(`follow_requests/${foundUid}/${currentUser.uid}`).once('value');
+                if(reqSnap.exists()) {
+                    $('btnFollowUser').innerHTML = `<i class="fa-solid fa-clock"></i> ${currentLang==='en'?'Requested':'रिक्वेस्ट भेजी'}`;
+                    $('btnFollowUser').className = "flex-1 py-3.5 bg-gray-700 text-gray-300 font-black rounded-xl border border-gray-600 btn-press uppercase tracking-widest text-xs flex items-center justify-center gap-2";
+                } else {
+                    $('btnFollowUser').innerHTML = `<i class="fa-solid fa-user-plus"></i> ${currentLang==='en'?'Follow':'फॉलो करें'}`;
+                    $('btnFollowUser').className = "flex-1 py-3.5 bg-gray-200 text-black font-black rounded-xl border border-gray-400 btn-press uppercase tracking-widest text-xs flex items-center justify-center gap-2";
+                }
+
+                $('playerProfileModal').classList.remove('hidden');
+            } else { showToast(currentLang==='en'?'Player not found!':'कोई प्लेयर नहीं मिला!', 'error'); }
+        } catch(e) { showToast('Error', 'error'); }
+        $('globalLoader').style.display = 'none';
+    }
+    
+    window.likeUserProfile = function() {
+        playSound('click'); if(!currentSearchedUID || currentSearchedUID === currentUser.uid) return showToast(currentLang==='en'?"Can't like yourself!":"खुद को लाइक नहीं कर सकते!", "error");
+        db.ref(`users/${currentSearchedUID}/likes`).transaction(likes => (likes || 0) + 1, (err, c, snap) => { if(c) { $('sp-likes').innerText = formatNumber(snap.val()); showToast('Liked ❤️', 'success'); } });
+    }
+    
+    window.sendFollowRequest = function() {
+        playSound('click'); if(!currentSearchedUID || currentSearchedUID === currentUser.uid) return showToast(currentLang==='en'?"Can't follow yourself!":"खुद को फॉलो नहीं कर सकते!", "error");
+        db.ref(`follow_requests/${currentSearchedUID}/${currentUser.uid}`).set({ username: userData.username, uid: userData.player_uid, photo_url: userData.photo_url, status: 'pending', timestamp: Date.now() }).then(() => {
+            $('btnFollowUser').innerHTML = `<i class="fa-solid fa-clock"></i> ${currentLang==='en'?'Requested':'रिक्वेस्ट भेजी'}`;
+            $('btnFollowUser').className = "flex-1 py-3.5 bg-gray-700 text-gray-300 font-black rounded-xl border border-gray-600 btn-press uppercase tracking-widest text-xs flex items-center justify-center gap-2";
+            showToast(currentLang==='en'?'Request Sent!':'रिक्वेस्ट भेज दी गई!', 'success');
+        });
+    }
+
+    function loadFollowRequests() {
+        db.ref(`follow_requests/${currentUser.uid}`).once('value', snap => {
+            const list = $('followRequestsList'); list.innerHTML = ''; let count = 0;
+            if(snap.exists()) {
+                snap.forEach(child => {
+                    const req = child.val(); const reqUid = child.key;
+                    if(req.status === 'pending') {
+                        count++;
+                        list.innerHTML += `<div class="glass-card p-4 border border-orange-500/20 bg-black/40 flex justify-between items-center"><div class="flex items-center gap-3"><img src="${req.photo_url || 'https://via.placeholder.com/50'}" class="w-10 h-10 rounded-full border border-gray-600 object-cover"><div><p class="font-black text-sm text-white">${req.username}</p><p class="text-[9px] font-mono text-gray-400">UID: ${req.uid}</p></div></div><div class="flex gap-2"><button onclick="acceptFollow('${reqUid}')" class="w-8 h-8 rounded-lg bg-green-900/50 text-emerald-400 border border-green-500/50 btn-press flex justify-center items-center"><i class="fa-solid fa-check"></i></button><button onclick="rejectFollow('${reqUid}')" class="w-8 h-8 rounded-lg bg-red-900/50 text-red-400 border border-red-500/50 btn-press flex justify-center items-center"><i class="fa-solid fa-xmark"></i></button></div></div>`;
+                    }
+                });
+            }
+            if(count > 0) { $('reqBadge').innerText = count; $('reqBadge').classList.remove('hidden'); } else { $('reqBadge').classList.add('hidden'); list.innerHTML = `<div class="glass-card p-8 text-center bg-black/30 border-dashed border-gray-700"><i class="fa-solid fa-user-clock text-4xl text-gray-600 mb-3"></i><p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">${currentLang==='en'?'No pending requests.':'कोई रिक्वेस्ट नहीं है।'}</p></div>`; }
+        });
+    }
+
+    window.acceptFollow = async function(reqUid) { playSound('click'); try { await db.ref(`follow_requests/${currentUser.uid}/${reqUid}/status`).set('accepted'); db.ref(`users/${currentUser.uid}/followers`).transaction(f => (f || 0) + 1); showToast(currentLang==='en'?'Request Accepted!':'रिक्वेस्ट स्वीकार कर ली गई!', 'success'); loadFollowRequests(); updateGlobalUI(); } catch(e) { showToast('Error', 'error'); } }
+    window.rejectFollow = async function(reqUid) { playSound('click'); try { await db.ref(`follow_requests/${currentUser.uid}/${reqUid}`).remove(); showToast(currentLang==='en'?'Request Rejected.':'रिक्वेस्ट रद्द कर दी गई।', 'success'); loadFollowRequests(); } catch(e) { showToast('Error', 'error'); } }
+
+    // 🔥 WALLET & STORE LOGIC 🔥
+    window.switchWalletTab = function(tab) {
+        if(tab === 'add') { $('walletAddSection').classList.remove('hidden'); $('walletRedeemSection').classList.add('hidden'); $('tabAddBtn').className = "wallet-tab-btn wallet-tab-active lang-text"; $('tabRedeemBtn').className = "wallet-tab-btn wallet-tab-inactive lang-text"; } 
+        else { $('walletAddSection').classList.add('hidden'); $('walletRedeemSection').classList.remove('hidden'); $('tabRedeemBtn').className = "wallet-tab-btn wallet-tab-active lang-text"; $('tabAddBtn').className = "wallet-tab-btn wallet-tab-inactive lang-text"; loadExchangeStore(); }
+    }
+    
+    let currentPaymentAmount = 0;
+    window.openPaymentPopup = function(amt) { playSound('click'); currentPaymentAmount = amt; $('adminUpiIdDisplay').innerText = ADMIN_UPI_ID; $('payAmountDisplay').innerText = amt; $('utrNumber').value = ''; $('paymentModal').classList.remove('hidden'); }
+    window.copyUpiId = function() { playSound('click'); navigator.clipboard.writeText(ADMIN_UPI_ID); showToast(currentLang==='en' ? 'UPI ID Copied!' : 'UPI ID कॉपी हो गई!', 'success'); }
+    window.submitPayment = function() {
+        playSound('click'); const utr = $('utrNumber').value.trim();
+        if(!utr || utr.length !== 12) return showToast(currentLang==='en' ? 'Enter valid 12-digit UTR!' : 'सही 12 अंकों का UTR डालें!', 'error');
+        $('globalLoader').style.display = 'flex';
+        db.ref(`deposit_requests/${currentUser.uid}_${generateId()}`).set({ uid: currentUser.uid, username: userData.username, amount: currentPaymentAmount, utr: utr, status: 'pending', timestamp: Date.now() }).then(() => { $('globalLoader').style.display = 'none'; $('paymentModal').classList.add('hidden'); showToast(currentLang==='en' ? 'Request sent! Diamonds will be added.' : 'रिक्वेस्ट भेज दी गई! डायमंड्स ऐड हो जाएंगे।', 'success'); }).catch(err => { $('globalLoader').style.display = 'none'; showToast('Error', 'error'); });
+    }
+
+    window.loadExchangeStore = function() {
+        db.ref('redeem_store').once('value', snap => {
+            const exchangeList = $('redeemStoreList'); if(exchangeList) exchangeList.innerHTML = '';
+            if(snap.exists()) {
+                Object.entries(snap.val()).reverse().forEach(([id, item]) => {
+                    const reqUid = item.requires_uid !== false; const bgCol = item.bgClass || 'bg-blue-900/30'; const txtCol = item.textColor || 'text-blue-400';
+                    const displayImgW = item.image_url ? `<img src="${item.image_url}" class="w-10 h-10 object-cover rounded-lg border border-gray-600 shadow-md">` : `<div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl ${bgCol} ${txtCol} border border-gray-700"><i class="fa-solid ${item.icon}"></i></div>`;
+                    exchangeList.innerHTML += `<div class="glass-card p-4 border border-gray-700 bg-black/40 flex flex-col items-center justify-center text-center shadow-md hover:border-orange-500/50 transition-colors">${displayImgW}<h4 class="font-black text-white text-xs mt-3 mb-1 w-full truncate px-1">${item.title}</h4><p class="text-[9px] font-bold text-gray-500 mb-3 line-clamp-1">${item.desc}</p><button onclick="playSound('click'); showRedeemModal('${id}', '${item.title}', '${item.desc}', ${item.cost}, ${reqUid}, '${item.image_url||''}', '${item.icon||'fa-gift'}')" class="w-full py-2.5 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest btn-press shadow-[0_0_10px_rgba(216,67,21,0.4)]">Get for ${item.cost} <i class="fa-solid fa-gem"></i></button></div>`;
+                });
+            } else { if(exchangeList) exchangeList.innerHTML = `<div class="col-span-2 text-center text-gray-500 text-xs font-black uppercase tracking-widest py-6">Store is empty</div>`; }
+        });
+    }
+
+    window.showRedeemModal = function(id, title, desc, cost, requires_uid, imgUrl, iconClass) {
+        let inputHtml = '';
+        if(requires_uid) { inputHtml = `<div class="text-left mb-6"><p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Enter Free Fire UID</p><input type="text" id="redeemDetail" placeholder="Player UID..." class="w-full p-4 bg-black/60 border border-orange-500/30 rounded-xl font-bold text-white outline-none focus:border-[#ffaa00]"></div>`; } 
+        else { inputHtml = `<div class="bg-blue-900/30 border border-blue-500/30 p-3 rounded-lg mb-6 text-left shadow-sm"><p class="text-[10px] font-black text-blue-400 uppercase mb-1"><i class="fa-solid fa-circle-check"></i> Code Delivery</p><p class="text-[10px] text-gray-400 font-bold">The Redeem Code will be sent to your transaction history.</p></div><input type="hidden" id="redeemDetail" value="Direct Code Delivery">`; }
+        const displayImg = imgUrl ? `<img src="${imgUrl}" class="w-16 h-16 mx-auto rounded-xl object-cover border border-gray-700 shadow-md mb-4">` : `<div class="w-16 h-16 mx-auto bg-gray-800 rounded-xl flex items-center justify-center text-3xl text-[#ffaa00] mb-4 shadow-inner border border-gray-700"><i class="fa-solid ${iconClass}"></i></div>`;
+        let html = `<div class="text-center p-2 bg-[#0a050a] rounded-xl border border-gray-800 text-white">${displayImg}<h3 class="text-lg font-black text-white mb-1 tracking-wide uppercase">${title}</h3><p class="text-[10px] text-gray-400 font-bold mb-4 leading-relaxed">${desc}</p><p class="text-xl font-black text-[#ffaa00] mb-6 border-y border-gray-800 py-3">Cost: ${cost} <i class="fa-solid fa-gem text-sm text-[#d84315]"></i></p>${inputHtml}<button onclick="processRedeem('${id}', '${title}', ${cost})" class="w-full py-4 bg-gradient-to-r from-emerald-600 to-emerald-800 transition text-white font-black text-sm rounded-xl btn-press uppercase tracking-widest shadow-[0_0_15px_rgba(16,185,129,0.4)]">Confirm Exchange</button></div>`;
+        showModal('EXCHANGE ITEM', html);
+    }
+    
+    window.processRedeem = async function(itemId, title, cost) {
+        playSound('click'); const detailInput = $('redeemDetail').value.trim();
+        if(!detailInput) return showToast(currentLang==='en'?'Please enter UID!':'कृपया UID डालें!', 'error');
+        const bal = parseFloat(userData.wallet_balance || 0);
+        if(bal < cost) return showToast(currentLang==='en'?'Not enough Diamonds!':'पर्याप्त डायमंड्स नहीं हैं!', 'error');
+        if(confirm(currentLang==='en'?`Use ${cost} Diamonds for ${title}?`:`${title} के लिए ${cost} डायमंड्स खर्च करें?`)) {
+            $('globalLoader').style.display = 'flex';
+            try {
+                await db.ref(`users/${currentUser.uid}/wallet_balance`).set(bal - cost);
+                await db.ref(`transactions/${currentUser.uid}/${generateId()}`).set({ amount: cost, type: 'debit', description: `Exchange: ${title}`, created_at: Date.now() });
+                await db.ref(`redeem_requests/${generateId()}`).set({ uid: currentUser.uid, username: userData.username, item_id: itemId, item_title: title, cost: cost, details: detailInput, status: 'Pending', created_at: Date.now() });
+                closeModal(); playSound('cashout'); showToast(currentLang==='en'?'Request Submitted!':'रिक्वेस्ट भेज दी गई!', 'success');
+            } catch(e) { showToast('Error processing request', 'error'); }
+            $('globalLoader').style.display = 'none';
+        }
+    }
+
+    // 🔥 THE GOLDEN VAULT (FIXED ANIMATION) 🔥
+    window.unlockVault = async function() {
+        playSound('click'); const codeInput = $('vaultSecretCode').value.trim().toUpperCase();
+        if(!codeInput) return showToast(currentLang==='en'?'Enter the Secret Code!':'कोड डालें!', 'error');
+        $('globalLoader').style.display = 'flex';
+        try {
+            const snap = await db.ref('admin_settings/vault_code').once('value');
+            const actualCode = snap.val() ? snap.val().toUpperCase() : null;
+            if(!actualCode || actualCode === '') { $('globalLoader').style.display = 'none'; return showToast(currentLang==='en'?'Vault is sealed.':'तिजोरी बंद है।', 'error'); }
+            if(codeInput !== actualCode) { $('globalLoader').style.display = 'none'; return showToast(currentLang==='en'?'Incorrect Code!':'गलत कोड!', 'error'); }
+            const claimSnap = await db.ref(`users/${currentUser.uid}/vault_claimed_code`).once('value');
+            if(claimSnap.val() === actualCode) { $('globalLoader').style.display = 'none'; return showToast(currentLang==='en'?'Already claimed!':'आप खजाना ले चुके हैं!', 'error'); }
+
+            $('globalLoader').style.display = 'none'; 
+            $('theVaultDoor').classList.add('open'); // 🔥 Fixed ID here! 🔥
+            playSound('win');
+            const reward = Math.floor(Math.random() * 90) + 10; $('vaultRewardAmt').innerText = reward;
+            await db.ref(`users/${currentUser.uid}/wallet_balance`).set(parseFloat(userData.wallet_balance || 0) + reward);
+            await db.ref(`users/${currentUser.uid}/vault_claimed_code`).set(actualCode);
+            await db.ref(`transactions/${currentUser.uid}/${generateId()}`).set({ amount: reward, type: 'credit', description: 'Golden Vault Treasure', created_at: Date.now() });
+            setTimeout(() => { showToast(currentLang==='en'?`Found ${reward} Diamonds 💎`:`${reward} डायमंड्स मिले 💎`, 'success'); $('vaultSecretCode').value = ''; setTimeout(() => { $('theVaultDoor').classList.remove('open'); }, 5000); }, 1000);
+        } catch(e) { $('globalLoader').style.display = 'none'; showToast('Error', 'error'); }
+    }
+
+    // --- VIDEO REWARD SYSTEM ---
+    window.watchAdVideo = function() {
+        playSound('click'); let ads = userData.ads_watched || 0;
+        if(ads >= 15) return showToast(currentLang==='en'?'Daily Limit Reached!':'आज की लिमिट पूरी हो गई!', 'error');
+        $('globalLoader').style.display = 'flex';
+        setTimeout(() => {
+            $('globalLoader').style.display = 'none'; ads++; let newBal = userData.wallet_balance;
+            if(ads === 15) {
+                newBal += 5; db.ref(`transactions/${currentUser.uid}/${generateId()}`).set({ amount: 5, type: 'credit', description: 'Ads Reward', created_at: Date.now() });
+                showToast(currentLang==='en'?'Congrats! 5 Diamonds Added.':'बधाई हो! 5 डायमंड्स मिले।', 'success'); playSound('win');
+            } else { showToast(currentLang==='en'?`Ad Watched! (${ads}/15)`:`वीडियो देखा! (${ads}/15)`, 'success'); }
+            db.ref(`users/${currentUser.uid}/ads_watched`).set(ads);
+            db.ref(`users/${currentUser.uid}/wallet_balance`).set(newBal);
+            updateGlobalUI(); 
+        }, 3000);
+    }
+    
+    // CASINO MINES
+    let minesState = { playing: false, bet: 0, minesCount: 3, safePicks: 0, grid:[], multiplier: 1.0 };
+    function resetMinesGame() {
+        $('minesGrid').innerHTML = '';
+        for(let i=0; i<25; i++) $('minesGrid').innerHTML += `<div class="bg-black/40 border border-orange-500/20 aspect-square rounded-xl"></div>`;
+    }
+    window.startMinesGame = function() {
+        if(minesState.playing) return;
+        const betAmt = parseFloat($('mineBet').value); const mCount = parseInt($('mineCount').value);
+        if(isNaN(betAmt) || betAmt <= 0) return showToast(currentLang==='en'?'Enter Valid Bet':'सही बेट डालें', 'error');
+        if(userData.wallet_balance < betAmt) return showToast(currentLang==='en'?'Low Balance':'डायमंड्स कम हैं', 'error');
+        db.ref(`users/${currentUser.uid}/wallet_balance`).set(userData.wallet_balance - betAmt);
+        db.ref(`transactions/${currentUser.uid}/${generateId()}`).set({ amount: betAmt, type: 'debit', description: 'Mines Wager', created_at: Date.now() });
+        minesState.playing = true; minesState.bet = betAmt; minesState.minesCount = mCount; minesState.safePicks = 0; minesState.multiplier = 1.0;
+        $('mineMultiplier').innerText = '1.00x'; $('mineProfit').innerText = '0';
+        $('startMineBtn').classList.add('hidden'); $('cashoutBtn').classList.remove('hidden');
+        let gridArr = Array(25).fill('safe'); let placed = 0;
+        while(placed < mCount) { let r = Math.floor(Math.random() * 25); if(gridArr[r] === 'safe') { gridArr[r] = 'mine'; placed++; } }
+        minesState.grid = gridArr; $('minesGrid').innerHTML = '';
+        for(let i=0; i<25; i++) { $('minesGrid').innerHTML += `<button id="cell_${i}" onclick="mineClick(${i})" class="mine-btn"></button>`; }
+        playSound('click'); showToast(currentLang==='en'?'Game Started!':'गेम शुरू हुआ!', 'success');
+    }
+    window.mineClick = function(idx) {
+        if(!minesState.playing) return; const btn = $(`cell_${idx}`); if(btn.disabled) return; btn.disabled = true;
+        if(minesState.grid[idx] === 'mine') {
+            playSound('boom'); btn.innerHTML = '<i class="fa-solid fa-bomb text-2xl text-black"></i>'; btn.className = "mine-btn opened-mine";
+            for(let i=0; i<25; i++) { const c = $(`cell_${i}`); c.disabled = true; if(minesState.grid[i] === 'mine' && c.innerHTML === '') { c.innerHTML = '<i class="fa-solid fa-bomb opacity-50 text-black"></i>'; c.className = "bg-red-900/50 border-red-500/50 aspect-square rounded-xl flex justify-center items-center opacity-70"; } }
+            minesState.playing = false; $('cashoutBtn').classList.add('hidden'); $('startMineBtn').classList.remove('hidden'); $('startMineBtn').innerText = currentLang==='en'?'PLAY AGAIN':'दोबारा खेलें';
+            showToast(currentLang==='en'?'You Lost!':'आप हार गए!', 'error');
+        } else {
+            playSound('click'); minesState.safePicks++; btn.innerHTML = '<i class="fa-solid fa-gem text-xl text-white"></i>'; btn.className = "mine-btn opened-safe";
+            minesState.multiplier += (minesState.minesCount * 0.15); $('mineMultiplier').innerText = minesState.multiplier.toFixed(2) + 'x'; $('mineProfit').innerText = (minesState.bet * minesState.multiplier).toFixed(0);
+        }
+    }
+    window.cashoutMines = function() {
+        if(!minesState.playing || minesState.safePicks === 0) return; playSound('cashout');
+        const winAmt = Math.floor(minesState.bet * minesState.multiplier);
+        db.ref(`users/${currentUser.uid}/wallet_balance`).set(userData.wallet_balance + winAmt);
+        db.ref(`transactions/${currentUser.uid}/${generateId()}`).set({ amount: winAmt, type: 'credit', description: `Mines Win (${minesState.multiplier.toFixed(2)}x)`, created_at: Date.now() });
+        for(let i=0; i<25; i++) { $(`cell_${i}`).disabled = true; }
+        minesState.playing = false; $('cashoutBtn').classList.add('hidden'); $('startMineBtn').classList.remove('hidden'); $('startMineBtn').innerText = currentLang==='en'?'PLAY AGAIN':'दोबारा खेलें';
+        showToast(currentLang==='en'?`Cashout Success! +${winAmt} Diamonds`:`कैशआउट सफल! +${winAmt} डायमंड्स`, 'success');
+    }
+
+    function showModal(title, html) { 
+        $('actionModal').querySelector('.glass-card').style.backgroundColor = '#1e293b'; $('actionModal').querySelector('.glass-card').style.borderTopColor = '#e11d48'; $('modalTitle').style.color = '#f43f5e'; $('modalTitle').style.borderColor = '#334155';
+        $('modalTitle').innerText = title; $('modalBody').innerHTML = html; $('actionModal').classList.remove('hidden'); 
+    } 
+    function closeModal() { $('actionModal').classList.add('hidden'); }
+    
+    // OTHERS
+    function loadStore() { db.ref('id_store').once('value', snap => { const list = $('storeList'); list.innerHTML = ''; if(snap.exists()) { let count = 0; Object.entries(snap.val()).forEach(([id, item]) => { if(item.status === 'available' || item.buyer_uid === currentUser.uid) { count++; const isMine = item.buyer_uid === currentUser.uid; const coverImg = (item.images && item.images.length > 0) ? item.images[0] : 'https://via.placeholder.com/300x200/1e293b/f43f5e?text=PREMIUM+ID'; list.innerHTML += `<div class="glass-card overflow-hidden bg-gray-800 border border-gray-700 pb-4 flex flex-col shadow-lg"><div class="relative w-full h-56 mb-3 bg-gray-900"><img src="${coverImg}" loading="lazy" class="w-full h-full object-cover">${isMine ? `<span class="absolute top-3 right-3 bg-green-600 text-white text-[10px] font-black px-3 py-1.5 rounded shadow-sm border border-green-500">OWNED</span>` : ''}</div><div class="px-4 flex-1 flex flex-col"><p class="text-lg font-black text-white truncate mb-1">${item.title}</p><p class="text-sm font-bold text-[#f43f5e] mb-4">${item.price} <i class="fa-solid fa-gem text-[10px]"></i></p><button class="mt-auto w-full py-3 bg-blue-600 hover:bg-blue-500 transition text-white rounded-xl text-xs font-black btn-press uppercase tracking-widest shadow-md">${isMine ? 'View Details' : 'Buy Now'}</button></div></div>`; } }); if(count===0) list.innerHTML = `<div class="glass-card p-8 text-center text-gray-500 text-xs font-black uppercase tracking-widest border-dashed border-gray-700 bg-gray-800">No IDs available</div>`; } else { list.innerHTML = `<div class="glass-card p-8 text-center text-gray-500 text-xs font-black uppercase tracking-widest border-dashed border-gray-700 bg-gray-800">No IDs available</div>`; } }); }
+    function loadWalletHistory() { db.ref(`transactions/${currentUser.uid}`).orderByChild('created_at').once('value', snap => { $('txnHistory').innerHTML = ''; if(snap.exists()) { const txns =[]; snap.forEach(c => { txns.push(c.val()); }); txns.reverse().forEach(t => { const isCr = t.type === 'credit'; $('txnHistory').innerHTML += `<div class="glass-card p-4 flex justify-between items-center bg-gray-800 border border-gray-700 shadow-sm"><div class="flex items-center gap-4"><div class="w-10 h-10 rounded-lg flex items-center justify-center ${isCr?'bg-green-900/30 text-green-400 border border-green-500/30':'bg-red-900/30 text-red-400 border border-red-500/30'} text-sm shadow-inner"><i class="fa-solid ${isCr?'fa-arrow-down':'fa-arrow-up'}"></i></div><div><p class="text-xs font-black text-gray-200 mb-0.5 tracking-wide">${t.description}</p><p class="text-[8px] text-gray-500 font-bold uppercase tracking-[0.2em]">${new Date(t.created_at).toLocaleString()}</p></div></div><div class="font-black text-sm ${isCr ? 'text-green-400' : 'text-red-400'} font-mono">${isCr ? '+' : '-'} ${parseFloat(t.amount).toFixed(0)} <i class="fa-solid fa-gem text-[8px] ${isCr ? 'text-rose-400' : 'text-rose-500'}"></i></div></div>`; }); } else { $('txnHistory').innerHTML = `<div class="glass-card p-8 text-center border-dashed border-gray-700 bg-gray-800"><i class="fa-solid fa-server text-3xl text-gray-600 mb-3"></i><p class="font-black text-gray-500 text-[10px] uppercase tracking-widest">NO LOGS FOUND</p></div>`; } }); }
+</script>
+<!-- 🔥 SCRIPTS END 🔥 -->
+</body>
+</html>
